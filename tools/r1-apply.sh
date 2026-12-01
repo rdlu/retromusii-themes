@@ -15,8 +15,15 @@ work=$root/.r1-apply
 mkdir -p "$work"
 trap 'rm -rf "$work"' EXIT
 
-adb shell "cd /; P=\$(pidof rockbox.r1); if [ -n \"\$P\" ]; then kill -INT \$P; for i in \$(seq 1 100); do [ -d /proc/\$P ] || break; usleep 250000; done; fi; base64 $R/config.cfg" \
-    </dev/null | tr -d '\r' | base64 -d > "$work/config.cfg"
+# Stop Rockbox and wait for it to exit: it saves config.cfg on the way
+# out, which would undo a merge written before it is gone.
+adb shell "cd /; P=\$(pidof rockbox.r1); if [ -n \"\$P\" ]; then kill -INT \$P; for i in \$(seq 1 160); do [ -d /proc/\$P ] || break; usleep 250000; done; fi" </dev/null
+if [ -n "$(adb shell pidof rockbox.r1 </dev/null | tr -d '\r')" ]; then
+    echo "Rockbox is still running after 40 s; not touching config.cfg" >&2
+    exit 1
+fi
+sleep 1
+adb shell "base64 $R/config.cfg" </dev/null | tr -d '\r' | base64 -d > "$work/config.cfg"
 python3 -I - "$work/config.cfg" "$cfg" "$@" <<'EOF'
 import sys
 conf, theme, extra = sys.argv[1], sys.argv[2], sys.argv[3:]
@@ -39,4 +46,10 @@ open(conf, 'w', encoding='utf-8').write(''.join(out))
 EOF
 adb push "$work/config.cfg" "$R/config.cfg" </dev/null >/dev/null
 adb shell "cd /; sync; start-stop-daemon -S -b -x /usr/bin/bootloader.rb" </dev/null
+want=$(grep '^wps:' "$cfg")
+got=$(adb shell "grep '^wps:' $R/config.cfg" </dev/null | tr -d '\r')
+if [ "$got" != "$want" ]; then
+    echo "config.cfg has '$got', expected '$want'" >&2
+    exit 1
+fi
 echo "applied $name"

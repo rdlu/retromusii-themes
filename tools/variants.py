@@ -43,7 +43,11 @@ FONTS = {
     'Galmuri7': ('galmuri/Galmuri7.bdf', 'Galmuri7 (OFL 1.1, Lee Minseo)'),
     'Galmuri9': ('galmuri/Galmuri9.bdf', 'Galmuri9 (OFL 1.1, Lee Minseo)'),
     'Galmuri11': ('galmuri/Galmuri11.bdf', 'Galmuri11 (OFL 1.1, Lee Minseo)'),
+    'Fusion8':  ('fusion-pixel/fusion-pixel-8px-monospaced-ja.bdf', 'Fusion Pixel 8px (OFL 1.1, TakWolf)'),
+    'Fusion12': ('fusion-pixel/fusion-pixel-12px-monospaced-ja.bdf', 'Fusion Pixel 12px (OFL 1.1, TakWolf)'),
 }
+# fonts to embolden with bdfscale --bold (none at the moment)
+BOLD = set()
 
 # Font roles (WPS slot): title (2), body: artist and album (3), top bar (4),
 # label: the lock screen's Battery (5), big: the lock-screen clock and
@@ -87,6 +91,14 @@ VARIANTS = {
         'label': ('Galmuri7', 1), 'big': ('Galmuri11', 2), 'small': ('Galmuri9', 1),
         'date': ('Ark10', 1), 'menu': ('Ark12', 2),
     },
+    # Fusion Pixel: the 8 px monospaced at 4x is the closest to PICO-8
+    'RetroMusii-Fusion': {
+        'desc': 'Fusion Pixel (Latin, kana, kanji), indigo',
+        'accent': '9FA8DA',  # Material Indigo 200
+        'title': ('Fusion8', 4), 'body': ('Fusion12', 2), 'bar': ('Fusion12', 2),
+        'label': ('Fusion8', 1), 'big': ('Fusion8', 4), 'small': ('Fusion12', 1),
+        'date': ('Fusion12', 1), 'menu': ('Fusion12', 3),
+    },
     'RetroMusii-Arcade': {
         'desc': "picopadii's Arcade fonts, pink",
         'accent': 'F48FB1',  # Material Pink 200
@@ -123,16 +135,18 @@ class Font:
         self.label, self.n = label, n
         self.src = os.path.join(SRC, FONTS[label][0])
         h, w = bdf_metrics(self.src)
-        self.h, self.cw = h * n, w * n
+        self.bold = label in BOLD
+        self.h, self.cw = h * n, (w + self.bold) * n
         self.file = '%02d-%s.fnt' % (self.h, label)
 
     def build(self, tmp):
         out = os.path.join(RB, 'fonts', self.file)
         src = self.src
-        if self.n > 1:
+        if self.n > 1 or self.bold:
             src = os.path.join(tmp, '%s-x%d.bdf' % (self.label, self.n))
-            subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'bdfscale.py'),
-                            self.src, src, str(self.n)], check=True)
+            subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'bdfscale.py')]
+                           + (['--bold'] if self.bold else [])
+                           + [self.src, src, str(self.n)], check=True)
         subprocess.run([CONVBDF, '-f', '-l', '65535', '-o', out, src], check=True,
                        stdout=subprocess.DEVNULL)
 

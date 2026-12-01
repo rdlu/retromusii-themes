@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Scale a BDF bitmap font by an integer factor (each pixel becomes NxN).
 
-usage: bdfscale.py in.bdf out.bdf N
+usage: bdfscale.py [--bold] in.bdf out.bdf N
+
+--bold emboldens before scaling, the way bitmap fonts make their bold
+cuts: each glyph gets one more column, and every pixel also sets the one
+to its right.
 """
 import sys
 
@@ -20,11 +24,16 @@ def bits_to_hex(bits):
     return '%0*X' % (len(bits) // 4, int(bits, 2))
 
 
-def emit_glyph(out, glyph, n):
+def emit_glyph(out, glyph, n, bold=False):
     """glyph: dict with header lines, bbx [w, h, x, y], dwidth, rows."""
     w, h, x, y = glyph['bbx']
     bits = rows_to_bits(glyph['rows'], w)
     adv = glyph['dwidth']
+    if bold and w > 0:
+        bits = [''.join('1' if (b + '0')[i] == '1' or ('0' + b)[i] == '1' else '0'
+                        for i in range(w + 1)) for b in bits]
+        w += 1
+        adv += 1
     for line in glyph['head']:
         k = line.split()[0]
         if k == 'DWIDTH':
@@ -41,6 +50,8 @@ def emit_glyph(out, glyph, n):
 
 
 def main(argv):
+    bold = '--bold' in argv
+    argv = [a for a in argv if a != '--bold']
     src, dst, n = argv[0], argv[1], int(argv[2])
 
     out = []
@@ -54,7 +65,7 @@ def main(argv):
         if glyph is not None:
             if in_bitmap:
                 if k == 'ENDCHAR':
-                    emit_glyph(out, glyph, n)
+                    emit_glyph(out, glyph, n, bold)
                     glyph, in_bitmap = None, False
                 else:
                     glyph['rows'].append(k)
