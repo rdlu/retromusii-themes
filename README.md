@@ -35,6 +35,10 @@ Rockbox's font pack.
 | Lock-screen clock, battery | LanaPixel 21 | Spleen 32 |
 
 It shares OneBitMono's images (copied into `wps/OneBitModernB/`).
+Its icons are OneBitMono's scaled 2x (`icons/modone32.bmp`,
+`icons/modone_viewer32.bmp`, 32 px tall to match the menu font), with a
+Bluetooth rune in the radio slot, which the R1 build uses for its
+Bluetooth menu.
 
 ## Fonts
 
