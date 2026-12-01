@@ -93,7 +93,7 @@ node site/scripts/thumbs.mjs
 [tasks."site:test"]
 description = "Test the builder: JS fonts against convbdf's, JS themes against variants.py's, whole packages"
 depends = ["site:assets"]
-run = "node --test site/test/"
+run = "node --test 'site/test/*.test.mjs'"
 
 [tasks."site:serve"]
 description = "Serve the site (docs and theme builder) at http://localhost:1313/"

@@ -47,7 +47,7 @@ jobs:
           python3 -I tools/site-assets.py
           node site/scripts/thumbs.mjs
       - name: Test the builder
-        run: node --test site/test/
+        run: node --test 'site/test/*.test.mjs'
       - name: Build the site
         run: hugo -s site --minify --gc
       - uses: actions/configure-pages@v6
