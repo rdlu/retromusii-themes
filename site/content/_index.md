@@ -1,5 +1,5 @@
 ---
-title: RetroMusii
+title: RetroMusii Themes
 layout: hextra-home
 ---
 

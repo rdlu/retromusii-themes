@@ -1,4 +1,4 @@
-# Custom Rockbox themes for the HiBy R1. List the tasks with `mise tasks`.
+# RetroMusii Themes: Rockbox themes for the HiBy R1. List the tasks with `mise tasks`.
 #
 # rockbox/ mirrors the player's /.rockbox folder: deploying copies it on
 # top, so settings and other themes on the card are left alone.

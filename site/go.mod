@@ -1,4 +1,4 @@
-module rockbox-themes/site
+module retromusii-themes/site
 
 go 1.27.4
 

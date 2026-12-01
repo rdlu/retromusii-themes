@@ -1,7 +1,8 @@
-# Rockbox themes
+# RetroMusii Themes
 
-Custom Rockbox themes for the HiBy R1 (480x800), and a site that builds
-your own variation of them in the browser.
+Rockbox themes for the HiBy R1 (480x800): the RetroMusii family, its
+OneBitMono base, and a site that builds your own variation of them in the
+browser.
 
 - [Install](#install): put a theme on the player
 - [Which Rockbox build](#which-rockbox-build): the R1 Bluetooth fork, or
