@@ -22,7 +22,7 @@ wait_up() {
         [ -n "$(adb shell pidof rockbox.r1 </dev/null | tr -d '\r')" ] && break
         sleep 1
     done
-    sleep 10   # skin loaded, album art drawn
+    sleep 15   # skin loaded, playback resumed, album art drawn
 }
 
 if [ $# -eq 0 ]; then
