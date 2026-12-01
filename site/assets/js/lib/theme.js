@@ -87,21 +87,21 @@ function topbar(f) {
   if (cw <= 12) { // RetroMusii-ModernB's layout
     track = `%Vl(metadata,56,${y},${9 * cw + 12},${vh},4)\n%al%pp %Sx(of) %pe`;
     x = 56 + 9 * cw + 12 + 2;
-    shuf = `%Vl(metadata,${x},${y},${4 * cw + 2},${vh},4)\n%al%?ps<SHUF>`;
+    shuf = `%Vl(controls,${x},${y},${4 * cw + 2},${vh},4)\n%al%?ps<SHUF>`;
     x += 4 * cw + 2 + 2;
-    rep = `%Vl(metadata,${x},${y},${6 * cw + 4},${vh},4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>`;
+    rep = `%Vl(controls,${x},${y},${6 * cw + 4},${vh},4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>`;
     x += 6 * cw + 4 + 2;
-    mode = `%Vl(metadata,${x},${y},${4 * cw + 4},${vh},4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>`;
+    mode = `%Vl(controls,${x},${y},${4 * cw + 4},${vh},4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>`;
   } else { // wide fonts: "7/13", SHUF, R:ALL
     track = `%Vl(metadata,56,${y},${7 * cw},${vh},4)\n%al%pp/%pe`;
     x = 56 + 7 * cw + 8;
-    shuf = `%Vl(metadata,${x},${y},${4 * cw},${vh},4)\n%al%?ps<SHUF>`;
+    shuf = `%Vl(controls,${x},${y},${4 * cw},${vh},4)\n%al%?ps<SHUF>`;
     x += 4 * cw + 8;
-    rep = `%Vl(metadata,${x},${y},${5 * cw},${vh},4)\n%al%?mm<|R:ALL|R:ONE|R:SHF|A-B>`;
+    rep = `%Vl(controls,${x},${y},${5 * cw},${vh},4)\n%al%?mm<|R:ALL|R:ONE|R:SHF|A-B>`;
   }
-  const clock = `%Vl(controls,${clockX},${y},${clockW},${vh},4)`;
+  const clock = `%Vl(metadata,${clockX},${y},${clockW},${vh},4)`;
   const badgeW = 6 * cw + 8;
-  const badge = `%Vl(lockscreen,${434 - badgeW},${Math.max(0, y - 1)},${badgeW},${vh + 2},4)`;
+  const badge = `%Vl(lockscreen,${240 - div(badgeW, 2)},${Math.max(0, y - 1)},${badgeW},${vh + 2},4)`;
   return { y, vh, clockX, clockW, badgeW, track, shuf, rep, mode, clock, badge };
 }
 
@@ -111,20 +111,34 @@ function topbar(f) {
  * title, album and a row of badges with genre and playlist spread evenly
  * below it; volume and progress at the bottom.
  */
+/**
+ * The fork's volume and progress rows, at the bottom of the play screen, in
+ * the top bar's font: VOL- and the level around the volume bar, the elapsed
+ * and total time around the progress bar.
+ */
+export function bottom(f) {
+  const rh = f.h + 2;
+  const yp = 790 - rh; // the progress row, 10 px above the bottom
+  const yv = yp - Math.max(rh + 8, 36); // the volume row: 36 px apart, or 8 px between tall rows
+  const wl = 4 * f.cw + 2, wd = 7 * f.cw + 2, wt = 5 * f.cw + 2; // VOL-, -24.5dB, 12:34
+  const vx = 20 + wl + 12, px = 20 + wt + 12;
+  return { rh, yp, yv, wl, wd, wt, vx, vw: 460 - wd - 12 - vx, px, pw: 460 - wt - 12 - px };
+}
+
 function forkLayout(roles, acc) {
   const T = roles.title, B = roles.body, S = roles.small, D = roles.date;
-  const sh = Math.max(12, S.h);
   // rows: artist, title, album, and the badges with genre and playlist,
   // between the album art (480 px wide from y=48, so down to 528) and the
-  // volume row at 740; the space left is shared evenly by the five gaps
-  // around them
+  // volume row; the space left is shared evenly by the five gaps around them
+  const bt = bottom(roles.bar);
+  const room = bt.yv - 528;
   const bh = Math.max(15, S.h + 3); // the codec and bitrate badges
   const ih = Math.max(bh, D.h + 2); // their row
   const rowsH = 2 * B.h + T.h + ih;
   // rows too tall to leave 6 px gaps take the room from the album art
-  const over = Math.max(0, rowsH + 5 * 6 - 212);
+  const over = Math.max(0, rowsH + 5 * 6 - room);
   const art = Math.max(240, 480 - over);
-  const gap = div(212 + 480 - art - rowsH, 5);
+  const gap = div(room + 480 - art - rowsH, 5);
   const yArt = 48 + art + gap; // the artist row
   const yTit = yArt + B.h + gap;
   const yAlb = yTit + T.h + gap;
@@ -132,19 +146,23 @@ function forkLayout(roles, acc) {
   return {
     art,
     pairs: [
-      ['%Vl(metadata,20,548,440,30,3)', `%Vl(metadata,20,${yArt},440,${B.h + 2},3)`],
-      ['%Vl(metadata,20,594,440,44,2)\n%al%s%it\n%T(0,0,420,42,trackinfo)',
+      ['%Vl(metadata,20,546,440,28,3)', `%Vl(metadata,20,${yArt},440,${B.h + 2},3)`],
+      ['%Vl(metadata,20,590,440,44,2)\n%al%s%it\n%T(0,0,420,42,trackinfo)',
         `%Vl(metadata,20,${yTit},440,${T.h + 2},2)\n%Vf(${acc})\n%al%s%it\n%T(0,0,420,${T.h},trackinfo)`],
-      ['%Vl(metadata,20,656,440,28,3)', `%Vl(metadata,20,${yAlb},440,${B.h + 2},3)`],
-      ['%Vl(metadata,20,702,40,15,7)', `%Vl(metadata,20,${yInf + div(ih - bh, 2)},40,${bh},7)`],
-      ['%Vl(metadata,66,702,40,15,7)', `%Vl(metadata,66,${yInf + div(ih - bh, 2)},40,${bh},7)`],
-      ['%Vl(metadata,114,702,346,15,8)', `%Vl(metadata,114,${yInf + div(ih - D.h - 2, 2)},346,${D.h + 2},8)`],
-      ['%Vl(metadata,420,742,42,12,7)\n%ac%?if', `%Vl(metadata,392,${748 - div(sh, 2)},70,${sh},7)\n%ar%?if`],
-      ['%Vl(metadata,28,742,35,12,7)', `%Vl(metadata,20,${748 - div(sh, 2)},62,${sh},7)`],
-      ['%Vl(metadata,90,747,300,1,-)', `%Vl(metadata,90,747,300,1,-)\n%Vf(${acc})`],
-      ['%Vl(metadata,18,771,35,15,7)', `%Vl(metadata,14,${778 - div(sh, 2)},44,${Math.max(15, sh)},7)`],
-      ['%Vl(metadata,426,771,35,15,7)\n%ac%pt', `%Vl(metadata,422,${778 - div(sh, 2)},44,${Math.max(15, sh)},7)\n%ar%pt`],
-      ['%Vl(metadata,60,773,360,11,-)', `%Vl(metadata,60,773,360,11,-)\n%Vf(${acc})`],
+      ['%Vl(metadata,20,650,440,28,3)', `%Vl(metadata,20,${yAlb},440,${B.h + 2},3)`],
+      ['%Vl(metadata,20,694,40,15,7)', `%Vl(metadata,20,${yInf + div(ih - bh, 2)},40,${bh},7)`],
+      ['%Vl(metadata,66,694,40,15,7)', `%Vl(metadata,66,${yInf + div(ih - bh, 2)},40,${bh},7)`],
+      ['%Vl(metadata,114,694,346,15,8)', `%Vl(metadata,114,${yInf + div(ih - D.h - 2, 2)},346,${D.h + 2},8)`],
+      ['%Vl(metadata,374,728,86,26,4)\n%ar%?if', `%Vl(metadata,${460 - bt.wd},${bt.yv},${bt.wd},${bt.rh},4)\n%ar%?if`],
+      ['%T(0,0,86,26,volup)', `%T(0,0,${bt.wd},${bt.rh},volup)`],
+      ['%Vl(metadata,20,728,50,26,4)', `%Vl(metadata,20,${bt.yv},${bt.wl},${bt.rh},4)`],
+      ['%T(0,0,50,26,voldown)', `%T(0,0,${bt.wl},${bt.rh},voldown)`],
+      ['%Vl(metadata,82,741,280,1,-)\n%pv(0,0,280,1,vol,backdrop,volbg)\n%T(0,-13,280,26,volume)',
+        `%Vl(metadata,${bt.vx},${bt.yv + div(bt.rh, 2)},${bt.vw},1,-)\n%Vf(${acc})\n%pv(0,0,${bt.vw},1,vol,backdrop,volbg)\n%T(0,-${div(bt.rh, 2)},${bt.vw},${bt.rh},volume)`],
+      ['%Vl(metadata,20,764,62,26,4)', `%Vl(metadata,20,${bt.yp},${bt.wt},${bt.rh},4)`],
+      ['%Vl(metadata,398,764,62,26,4)\n%ar%pt', `%Vl(metadata,${460 - bt.wt},${bt.yp},${bt.wt},${bt.rh},4)\n%ar%pt`],
+      ['%Vl(metadata,94,773,292,11,-)\n%pb(0,0,292,9,',
+        `%Vl(metadata,${bt.px},${bt.yp + div(bt.rh, 2) - 4},${bt.pw},11,-)\n%Vf(${acc})\n%pb(0,0,${bt.pw},9,`],
       // the album art, and the visualizer (%vz) in the accent colour
       ['%V(0,48,480,480,-)\n%Cl(0,0,480,480,c,c)', `%V(${div(480 - art, 2)},48,${art},${art},-)\n%Vf(${acc})\n%Cl(0,0,${art},${art},c,c)`],
       ['%T(0,0,480,480,playlist)', `%T(0,0,${art},${art},playlist)`],
@@ -174,6 +192,7 @@ function upstreamLayout(roles, acc) {
   return {
     art,
     pairs: [
+      ['%T(0,0,40,12,volup)', `%T(0,0,70,${sh},volup)`],
       ['%Vl(metadata,20,508,330,30,3)', `%Vl(metadata,20,${yArt},350,${B.h + 2},3)`],
       ['%Vl(metadata,375,511,40,15,7)', `%Vl(metadata,375,${yArt + 3},40,${Math.max(15, S.h + 3)},7)`],
       ['%Vl(metadata,420,511,40,15,7)', `%Vl(metadata,420,${yArt + 3},40,${Math.max(15, S.h + 3)},7)`],
@@ -224,7 +243,6 @@ export function generate({ name, desc, accent, roles, credits, tpl, by = 'genera
   let wps = upstream || tpl.wps;
   const tb = topbar(roles.bar);
   const { y, vh } = tb;
-  const sh = Math.max(12, S.h);
   const { art, pairs: layout } = upstream ? upstreamLayout(roles, acc) : forkLayout(roles, acc);
   const slots = upstream
     ? [[2, 'title'], [3, 'body'], [4, 'bar'], [5, 'label'], [6, 'big'], [7, 'small'], [8, 'date']]
@@ -239,14 +257,13 @@ export function generate({ name, desc, accent, roles, credits, tpl, by = 'genera
     slots.map(([i, r]) => `%Fl(${i},${roles[r].file})`).join('\n')],
     ['%Vl(metadata,24,22,25,13,-)', `%Vl(metadata,24,${y + div(vh, 2) - 6},25,13,-)`],
     ['%Vl(metadata,56,16,120,26,4)\n%al%pp %Sx(of) %pe', tb.track],
-    ['%Vl(controls,-114,16,64,26,4)', tb.clock],
-    ['%Vl(metadata,178,16,50,26,4)\n%al%?ps<SHUF>', tb.shuf],
-    ['%Vl(metadata,230,16,76,26,4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>', tb.rep],
-    ['%Vl(metadata,308,16,52,26,4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>', tb.mode || '# (repeat mode is in the label above)'],
+    ['%Vl(metadata,-114,16,64,26,4)', tb.clock],
+    ['%Vl(controls,178,16,50,26,4)\n%al%?ps<SHUF>', tb.shuf],
+    ['%Vl(controls,230,16,76,26,4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>', tb.rep],
+    ['%Vl(controls,308,16,52,26,4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>', tb.mode || '# (repeat mode is in the label above)'],
     ['%Vl(metadata,437,23,23,10,-)', `%Vl(metadata,437,${y + div(vh, 2) - 5},23,10,-)`],
-    ['%Vl(lockscreen,-128,15,80,28,4)\n%acLOCKED%Vs(invert)', `${tb.badge}\n%Vf(${acc})\n%acLOCKED%Vs(invert)`],
+    ['%Vl(lockscreen,200,15,80,28,4)\n%acLOCKED%Vs(invert)', `${tb.badge}\n%Vf(${acc})\n%acLOCKED%Vs(invert)`],
     ...layout,
-    ['%T(0,0,40,12,volup)', `%T(0,0,70,${sh},volup)`],
   ];
   wps = sub(wps, pairs, `${name}.wps`);
 

@@ -11,7 +11,7 @@ The [builder](../../builder/) runs in your browser. The site only serves files: 
 2. **Layout.** The generator takes the RetroMusii-ModernB skin and rewrites it for the fonts: font names, the accent colour, and every position that depends on a font's height or width. The top bar packs its labels by character width; the artist, title and album rows stack by height; rows too tall for their space take it from the album art.
 3. **Preview.** A small skin renderer draws the generated `.wps` and `.sbs` with the generated glyphs. It reads the files that go in the zip, so it shows what they say.
 4. **Conversion.** Each font is converted to Rockbox's `.fnt` at each size the theme uses.
-5. **Rockbox build.** Built for Rockbox (the default), the skin leaves out the one tag that only the R1 Bluetooth fork has, the visualizer's, and gets the peak meters and seek buttons at the bottom of the play screen, which the fork's template no longer has: see [Which Rockbox build](../compatibility/).
+5. **Rockbox build.** Built for the R1 Bluetooth fork (the default), the skin has the fork's visualizer over the album art; the preview animates it with made-up music. Built for Rockbox, the skin leaves out the one tag that only the R1 Bluetooth fork has, the visualizer's, and gets the peak meters and seek buttons at the bottom of the play screen, which the fork's template no longer has: see [Which Rockbox build](../compatibility/).
 6. **Zip.** The theme files, fonts, icons, licences and a README are packed and handed to the browser as a download.
 
 ## Pixel fonts: JavaScript

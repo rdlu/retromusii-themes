@@ -30,8 +30,8 @@
 
 # Display Viewports
 %V(0,0,-,-,-)
-# metadata: shown in both states; controls: unlocked only (the top-bar
-# clock); lockscreen: locked only (the LOCKED badge)
+# metadata: shown in both states; controls: unlocked only (shuffle and
+# repeat); lockscreen: locked only (the LOCKED badge in their place)
 %?mh<%Vd(metadata)%Vd(lockscreen)|%Vd(metadata)%Vd(controls)>
 
 #######################
@@ -52,7 +52,7 @@
 %al%pp/%pe
 
 # Clock
-%Vl(controls,348,20,84,18,4)
+%Vl(metadata,348,20,84,18,4)
 %ac%?cf<%cH:%cM|%cl:%cM%cp>
 # #
 # %?lh<%Vd(loadstatus)|%Vd(loadstatic)>
@@ -77,80 +77,80 @@
 %T(0,0,480,480,playlist)
 
 # Album Artist
-%Vl(metadata,20,549,440,28,3)
+%Vl(metadata,20,548,440,28,3)
 #%Vf(b4b4b4)
 %al%s%ia
 
 # Track Title or Filename
-%Vl(metadata,20,596,440,42,2)
+%Vl(metadata,20,594,440,42,2)
 %Vf(FFD54F)
 %al%s%it
 %T(0,0,420,40,trackinfo)
 
 # Album Title and ID3 Year
-%Vl(metadata,20,657,440,28,3)
+%Vl(metadata,20,654,440,28,3)
 %al%s%id %(%ss(0,4, %iy)%)
 
 # Codec and bitrate badges, then the genre and the playlist's name (shown
 # for a saved playlist; folder playback has none)
-%Vl(metadata,20,704,40,15,7)
+%Vl(metadata,20,700,40,15,7)
 %ac%?fc<MP1|MP2|MP3|AIFF|WAV|VORBIS|FLAC|MPC|AC3|WAVPAC|ALAC|AAC|SHORTEN|SID|ADX|NSF|SPEEX|SPC|APE|WMA|WMAPRO|MOD|SAP|COOK|AAC|AC3|ATRAC3|CMC|CM3|CMR|CMS|DMC|DLT|MPT|MPD|RMT|TMC|TM8|TM2|ATRAC3|SMAF|AU|VOX|WAVE64|TRUEAUD|WMAVOX|MUSEPAK|AAC-HE|AY|VTX|GBS|HES|SGC|VGM|KSS|OPUS|AAC|UNKNOWN?>%Vs(invert)
 
-%Vl(metadata,66,704,40,15,7)
+%Vl(metadata,66,700,40,15,7)
 %ac%fbk%Vs(invert)
 
-%Vl(metadata,114,704,346,15,8)
+%Vl(metadata,114,700,346,15,8)
 %al%s%?ig<%ig|>%?pn<%?ig<  /  |>%pn|>
 
 # Shuffle Indicator
-%Vl(metadata,176,20,64,18,4)
+%Vl(controls,176,20,64,18,4)
 %al%?ps<SHUF>
 %T(-12,0,35,35,shuffle)
 
 # Repeat Indicator
-%Vl(metadata,248,20,80,18,4)
+%Vl(controls,248,20,80,18,4)
 %al%?mm<|R:ALL|R:ONE|R:SHF|A-B>
 %T(-12,0,52,35,repmode)
 
 # Repeat Mode Indicator
 # (repeat mode is in the label above)
 
-# Volume and progress, at the bottom of the screen
+# Volume and progress, at the bottom of the screen, in the top bar's font
 # Volume Level Text
-%Vl(metadata,392,742,70,12,7)
+%Vl(metadata,346,736,114,18,4)
 %ar%?if(%pv, >, 0)<+|>%pvdB
-%T(0,0,70,12,volup)
+%T(0,0,114,18,volup)
 
-%Vl(metadata,20,742,62,12,7)
+%Vl(metadata,20,736,66,18,4)
 %alVOL-
-%T(0,0,35,12,voldown)
+%T(0,0,66,18,voldown)
 
 # Volume Bar
-%Vl(metadata,90,747,300,1,-)
+%Vl(metadata,98,745,236,1,-)
 %Vf(FFD54F)
-%pv(0,0,300,1,vol,backdrop,volbg)
-%T(0,-4,300,9,volume)
+%pv(0,0,236,1,vol,backdrop,volbg)
+%T(0,-9,236,18,volume)
 
 # Time Elapsed
-%Vl(metadata,14,772,44,15,7)
+%Vl(metadata,20,772,82,18,4)
 %al%pc
 
 # Progress Bar
-%Vl(metadata,60,773,360,11,-)
+%Vl(metadata,114,777,252,11,-)
 %Vf(FFD54F)
-%pb(0,0,360,9,progressbar.bmp,backdrop,pbbd)
+%pb(0,0,252,9,progressbar.bmp,backdrop,pbbd)
 
 # Total Track Time
-%Vl(metadata,422,772,44,15,7)
+%Vl(metadata,378,772,82,18,4)
 %ar%pt
 
 ##################################
 ##### Locked (BW Monochrome) #####
 ##################################
-# Same layout as the play screen: only the top-bar clock changes, to a
-# LOCKED badge.
+# Same layout as the play screen: a LOCKED badge in the middle of the top
+# bar takes the shuffle and repeat labels' place.
 
-# Lock Indicator (in place of the top-bar clock)
-%Vl(lockscreen,330,19,104,20,4)
+# Lock Indicator (centred in the top bar)
+%Vl(lockscreen,188,19,104,20,4)
 %Vf(FFD54F)
 %acLOCKED%Vs(invert)

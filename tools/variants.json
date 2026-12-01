@@ -7,9 +7,9 @@
        "in rockbox/fonts/<height>-<file>.fnt, default: the label).",
        "",
        "variants: each font role is [font label, n]: n is a whole-number scale for a BDF, a line height",
-       "in pixels for a TTF/OTF. Roles: title (the track title), body (artist and album), bar (top bar),",
-       "label (the lock screen's Battery), big (lock-screen clock and battery), small (badges, times,",
-       "volume), date (the lock screen's), menu (the theme font). template: the hand-written skin the",
+       "in pixels for a TTF/OTF. Roles: title (the track title), body (artist and album), bar (top bar; on the fork,",
+       "volume and times too), label (the lock screen's Battery), big (lock-screen clock and battery),",
+       "small (badges; on upstream, volume and times too), date (genre and playlist; the lock screen's), menu (the theme font). template: the hand-written skin the",
        "others are generated from, which variants.py doesn't regenerate."],
  "accents": [
   {"name": "White", "hex": "FFFFFF"},

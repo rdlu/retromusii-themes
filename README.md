@@ -38,11 +38,12 @@ Rockbox refuses a whole skin over an unknown tag, so on upstream Rockbox
 but the play screen is Rockbox's built-in one.
 
 For upstream Rockbox, build the theme with the [theme
-builder](#theme-builder-and-site): its "Rockbox build" choice defaults to
-a theme without that tag, which works on both. Such a theme keeps the
+builder](#theme-builder-and-site) and set its "Rockbox build" choice to
+Rockbox (it defaults to the fork): that theme leaves out the tag and works
+on both. Such a theme keeps the
 peak meters and seek buttons at the bottom of the play screen, which the
 themes here leave to the visualizer: they are in
-`tools/upstream-controls.wps`, and the builder puts them back.
+`tools/upstream/RetroMusii-ModernB.wps`, which the builder uses.
 
 ## Rockbox settings
 
@@ -65,7 +66,8 @@ lists of Japanese titles stutter while Rockbox reads glyphs from the card.
 The play screen has the album art across the whole width, the artist,
 title and album under it, a row with the codec and bitrate, the genre and
 the playlist's name, and volume and progress at the bottom. While the keys
-are locked, a LOCKED badge takes the top-bar clock's place. The R1's
+are locked, a LOCKED badge takes the shuffle and repeat labels' place in
+the middle of the top bar. The R1's
 keys have no Key Lock among them; bind one for the play screen with the
 Keyremap plugin.
 

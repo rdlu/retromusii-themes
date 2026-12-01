@@ -7,8 +7,8 @@ The themes are for the **HiBy R1** (480x800, touch screen). Two Rockbox builds r
 
 | Theme | Upstream Rockbox | R1 Bluetooth fork |
 |---|---|---|
-| From the builder, built for **Rockbox** (the default) | works | works, with peak meters in place of the visualizer |
-| From the builder, built for **R1 Bluetooth fork** | the play screen does not load | works, on a build that has the visualizer |
+| From the builder, built for **R1 Bluetooth fork** (the default) | the play screen does not load | works, on a build that has the visualizer |
+| From the builder, built for **Rockbox** | works | works, with peak meters in place of the visualizer |
 | The `rockbox/` folder of the repository | the play screen does not load | works, on a build that has the visualizer |
 
 ## What differs
@@ -24,9 +24,9 @@ The builder's **Rockbox build** choice gives one of two play screens:
 | Album art | 440 px, with a margin | as wide as the screen, with the visualizer over it if you turn it on |
 | Codec and bitrate | beside the artist | in a row under the album, with the genre and the playlist's name |
 | Bottom of the play screen | volume and progress, then peak meters with seek buttons either side | volume and progress |
-| While the keys are locked | the date, a large clock and the battery take the meters' place | only the LOCKED badge changes |
+| While the keys are locked | the date, a large clock and the battery take the meters' place | a LOCKED badge in the middle of the top bar, in place of shuffle and repeat |
 
-A theme built for Rockbox works everywhere. If you are not sure which build you have, keep the default.
+The builder defaults to the fork, for the visualizer. A theme built for Rockbox works everywhere: pick that if you run upstream Rockbox or are not sure which build you have.
 
 ## Telling which build you have
 

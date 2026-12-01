@@ -164,25 +164,39 @@ def topbar(f):
     if cw <= 12:   # RetroMusii-ModernB's layout
         track = ('%Vl(metadata,56,{y},{w},{vh},4)\n%al%pp %Sx(of) %pe').format(y=y, w=9 * cw + 12, vh=vh)
         x = 56 + 9 * cw + 12 + 2
-        shuf = '%Vl(metadata,{x},{y},{w},{vh},4)\n%al%?ps<SHUF>'.format(x=x, y=y, w=4 * cw + 2, vh=vh)
+        shuf = '%Vl(controls,{x},{y},{w},{vh},4)\n%al%?ps<SHUF>'.format(x=x, y=y, w=4 * cw + 2, vh=vh)
         x += 4 * cw + 2 + 2
-        rep = '%Vl(metadata,{x},{y},{w},{vh},4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>'.format(
+        rep = '%Vl(controls,{x},{y},{w},{vh},4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>'.format(
             x=x, y=y, w=6 * cw + 4, vh=vh)
         x += 6 * cw + 4 + 2
-        mode = '%Vl(metadata,{x},{y},{w},{vh},4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>'.format(
+        mode = '%Vl(controls,{x},{y},{w},{vh},4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>'.format(
             x=x, y=y, w=4 * cw + 4, vh=vh)
     else:          # wide fonts: "7/13", SHUF, R:ALL
         track = '%Vl(metadata,56,{y},{w},{vh},4)\n%al%pp/%pe'.format(y=y, w=7 * cw, vh=vh)
         x = 56 + 7 * cw + 8
-        shuf = '%Vl(metadata,{x},{y},{w},{vh},4)\n%al%?ps<SHUF>'.format(x=x, y=y, w=4 * cw, vh=vh)
+        shuf = '%Vl(controls,{x},{y},{w},{vh},4)\n%al%?ps<SHUF>'.format(x=x, y=y, w=4 * cw, vh=vh)
         x += 4 * cw + 8
-        rep = '%Vl(metadata,{x},{y},{w},{vh},4)\n%al%?mm<|R:ALL|R:ONE|R:SHF|A-B>'.format(
+        rep = '%Vl(controls,{x},{y},{w},{vh},4)\n%al%?mm<|R:ALL|R:ONE|R:SHF|A-B>'.format(
             x=x, y=y, w=5 * cw, vh=vh)
         mode = None
-    clock = '%Vl(controls,{x},{y},{w},{vh},4)'.format(x=clock_x, y=y, w=clock_w, vh=vh)
+    clock = '%Vl(metadata,{x},{y},{w},{vh},4)'.format(x=clock_x, y=y, w=clock_w, vh=vh)
     badge_w = 6 * cw + 8
-    badge = '%Vl(lockscreen,{x},{y},{w},{vh},4)'.format(x=434 - badge_w, y=max(0, y - 1), w=badge_w, vh=vh + 2)
+    badge = '%Vl(lockscreen,{x},{y},{w},{vh},4)'.format(x=240 - badge_w // 2, y=max(0, y - 1), w=badge_w, vh=vh + 2)
     return y, vh, clock_x, clock_w, badge_w, track, shuf, rep, mode, clock, badge
+
+
+def bottom(f):
+    """The fork's volume and progress rows, at the bottom of the play screen,
+    in the top bar's font: VOL- and the level around the volume bar, the
+    elapsed and total time around the progress bar."""
+    rh = f.h + 2
+    yp = 790 - rh                  # the progress row, 10 px above the bottom
+    yv = yp - max(rh + 8, 36)      # the volume row: 36 px apart, or 8 px between tall rows
+    wl, wd, wt = 4 * f.cw + 2, 7 * f.cw + 2, 5 * f.cw + 2   # VOL-, -24.5dB, 12:34
+    vx = 20 + wl + 12
+    px = 20 + wt + 12
+    return dict(rh=rh, yp=yp, yv=yv, wl=wl, wd=wd, wt=wt,
+                vx=vx, vw=460 - wd - 12 - vx, px=px, pw=460 - wt - 12 - px)
 
 
 def make(name, v, tmp):
@@ -206,20 +220,20 @@ def make(name, v, tmp):
     y, vh, clock_x, clock_w, badge_w, track, shuf, rep, mode, clock, badge = topbar(roles['bar'])
     # rows: artist, title, album, and the badges with genre and playlist,
     # between the album art (480 px wide from y=48, so down to 528) and the
-    # volume row at 740; the space left is shared evenly by the five gaps
-    # around them
+    # volume row; the space left is shared evenly by the five gaps around them
+    bt = bottom(roles['bar'])
+    room = bt['yv'] - 528
     bh = max(15, S.h + 3)          # the codec and bitrate badges
     ih = max(bh, D.h + 2)          # their row
     rows_h = 2 * B.h + T.h + ih
     # rows too tall to leave 6 px gaps take the room from the album art
-    over = max(0, rows_h + 5 * 6 - 212)
+    over = max(0, rows_h + 5 * 6 - room)
     art = max(240, 480 - over)
-    gap = (212 + 480 - art - rows_h) // 5
+    gap = (room + 480 - art - rows_h) // 5
     y_art = 48 + art + gap         # the artist row
     y_tit = y_art + B.h + gap
     y_alb = y_tit + T.h + gap
     y_inf = y_alb + B.h + gap
-    sh = max(12, S.h)
     pairs = [
         (old_head, head),
         ('%Fl(2,42-Tiny8.fnt)\n%Fl(3,26-Cozette.fnt)\n%Fl(4,24-Spleen.fnt)\n%Fl(5,08-Spleen.fnt)\n'
@@ -228,26 +242,31 @@ def make(name, v, tmp):
                    ((2, 'title'), (3, 'body'), (4, 'bar'), (5, 'label'), (7, 'small'), (8, 'date')))),
         ('%Vl(metadata,24,22,25,13,-)', '%%Vl(metadata,24,%d,25,13,-)' % (y + vh // 2 - 6)),
         ('%Vl(metadata,56,16,120,26,4)\n%al%pp %Sx(of) %pe', track),
-        ('%Vl(controls,-114,16,64,26,4)', clock),
-        ('%Vl(metadata,178,16,50,26,4)\n%al%?ps<SHUF>', shuf),
-        ('%Vl(metadata,230,16,76,26,4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>', rep),
-        ('%Vl(metadata,308,16,52,26,4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>', mode or '# (repeat mode is in the label above)'),
+        ('%Vl(metadata,-114,16,64,26,4)', clock),
+        ('%Vl(controls,178,16,50,26,4)\n%al%?ps<SHUF>', shuf),
+        ('%Vl(controls,230,16,76,26,4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>', rep),
+        ('%Vl(controls,308,16,52,26,4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>', mode or '# (repeat mode is in the label above)'),
         ('%Vl(metadata,437,23,23,10,-)', '%%Vl(metadata,437,%d,23,10,-)' % (y + vh // 2 - 5)),
-        ('%Vl(lockscreen,-128,15,80,28,4)\n%acLOCKED%Vs(invert)', badge + '\n%%Vf(%s)\n%%acLOCKED%%Vs(invert)' % acc),
-        ('%Vl(metadata,20,548,440,30,3)', '%%Vl(metadata,20,%d,440,%d,3)' % (y_art, B.h + 2)),
-        ('%Vl(metadata,20,702,40,15,7)', '%%Vl(metadata,20,%d,40,%d,7)' % (y_inf + (ih - bh) // 2, bh)),
-        ('%Vl(metadata,66,702,40,15,7)', '%%Vl(metadata,66,%d,40,%d,7)' % (y_inf + (ih - bh) // 2, bh)),
-        ('%Vl(metadata,114,702,346,15,8)', '%%Vl(metadata,114,%d,346,%d,8)' % (y_inf + (ih - D.h - 2) // 2, D.h + 2)),
-        ('%Vl(metadata,20,594,440,44,2)\n%al%s%it\n%T(0,0,420,42,trackinfo)',
+        ('%Vl(lockscreen,200,15,80,28,4)\n%acLOCKED%Vs(invert)', badge + '\n%%Vf(%s)\n%%acLOCKED%%Vs(invert)' % acc),
+        ('%Vl(metadata,20,546,440,28,3)', '%%Vl(metadata,20,%d,440,%d,3)' % (y_art, B.h + 2)),
+        ('%Vl(metadata,20,694,40,15,7)', '%%Vl(metadata,20,%d,40,%d,7)' % (y_inf + (ih - bh) // 2, bh)),
+        ('%Vl(metadata,66,694,40,15,7)', '%%Vl(metadata,66,%d,40,%d,7)' % (y_inf + (ih - bh) // 2, bh)),
+        ('%Vl(metadata,114,694,346,15,8)', '%%Vl(metadata,114,%d,346,%d,8)' % (y_inf + (ih - D.h - 2) // 2, D.h + 2)),
+        ('%Vl(metadata,20,590,440,44,2)\n%al%s%it\n%T(0,0,420,42,trackinfo)',
          '%%Vl(metadata,20,%d,440,%d,2)\n%%Vf(%s)\n%%al%%s%%it\n%%T(0,0,420,%d,trackinfo)' % (y_tit, T.h + 2, acc, T.h)),
-        ('%Vl(metadata,20,656,440,28,3)', '%%Vl(metadata,20,%d,440,%d,3)' % (y_alb, B.h + 2)),
-        ('%Vl(metadata,420,742,42,12,7)\n%ac%?if', '%%Vl(metadata,392,%d,70,%d,7)\n%%ar%%?if' % (748 - sh // 2, sh)),
-        ('%T(0,0,40,12,volup)', '%%T(0,0,70,%d,volup)' % sh),
-        ('%Vl(metadata,28,742,35,12,7)', '%%Vl(metadata,20,%d,62,%d,7)' % (748 - sh // 2, sh)),
-        ('%Vl(metadata,90,747,300,1,-)', '%%Vl(metadata,90,747,300,1,-)\n%%Vf(%s)' % acc),
-        ('%Vl(metadata,18,771,35,15,7)', '%%Vl(metadata,14,%d,44,%d,7)' % (778 - sh // 2, max(15, sh))),
-        ('%Vl(metadata,426,771,35,15,7)\n%ac%pt', '%%Vl(metadata,422,%d,44,%d,7)\n%%ar%%pt' % (778 - sh // 2, max(15, sh))),
-        ('%Vl(metadata,60,773,360,11,-)', '%%Vl(metadata,60,773,360,11,-)\n%%Vf(%s)' % acc),
+        ('%Vl(metadata,20,650,440,28,3)', '%%Vl(metadata,20,%d,440,%d,3)' % (y_alb, B.h + 2)),
+        ('%Vl(metadata,374,728,86,26,4)\n%ar%?if',
+         '%%Vl(metadata,%d,%d,%d,%d,4)\n%%ar%%?if' % (460 - bt['wd'], bt['yv'], bt['wd'], bt['rh'])),
+        ('%T(0,0,86,26,volup)', '%%T(0,0,%d,%d,volup)' % (bt['wd'], bt['rh'])),
+        ('%Vl(metadata,20,728,50,26,4)', '%%Vl(metadata,20,%d,%d,%d,4)' % (bt['yv'], bt['wl'], bt['rh'])),
+        ('%T(0,0,50,26,voldown)', '%%T(0,0,%d,%d,voldown)' % (bt['wl'], bt['rh'])),
+        ('%Vl(metadata,82,741,280,1,-)\n%pv(0,0,280,1,vol,backdrop,volbg)\n%T(0,-13,280,26,volume)',
+         '%%Vl(metadata,%d,%d,%d,1,-)\n%%Vf(%s)\n%%pv(0,0,%d,1,vol,backdrop,volbg)\n%%T(0,-%d,%d,%d,volume)' % (
+             bt['vx'], bt['yv'] + bt['rh'] // 2, bt['vw'], acc, bt['vw'], bt['rh'] // 2, bt['vw'], bt['rh'])),
+        ('%Vl(metadata,20,764,62,26,4)', '%%Vl(metadata,20,%d,%d,%d,4)' % (bt['yp'], bt['wt'], bt['rh'])),
+        ('%Vl(metadata,398,764,62,26,4)\n%ar%pt', '%%Vl(metadata,%d,%d,%d,%d,4)\n%%ar%%pt' % (460 - bt['wt'], bt['yp'], bt['wt'], bt['rh'])),
+        ('%Vl(metadata,94,773,292,11,-)\n%pb(0,0,292,9,',
+         '%%Vl(metadata,%d,%d,%d,11,-)\n%%Vf(%s)\n%%pb(0,0,%d,9,' % (bt['px'], bt['yp'] + bt['rh'] // 2 - 4, bt['pw'], acc, bt['pw'])),
         # the album art, and the visualizer (%vz) in the accent colour
         ('%V(0,48,480,480,-)\n%Cl(0,0,480,480,c,c)',
          '%%V(%d,48,%d,%d,-)\n%%Vf(%s)\n%%Cl(0,0,%d,%d,c,c)' % ((480 - art) // 2, art, art, acc, art, art)),

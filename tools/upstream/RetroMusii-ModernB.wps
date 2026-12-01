@@ -60,7 +60,7 @@
 %al%pp %Sx(of) %pe
 
 # Clock
-%Vl(controls,-114,16,64,26,4)
+%Vl(metadata,-114,16,64,26,4)
 %ac%?cf<%cH:%cM|%cl:%cM%cp>
 # #
 # %?lh<%Vd(loadstatus)|%Vd(loadstatic)>
@@ -103,17 +103,17 @@
 %al%s%id %(%ss(0,4, %iy)%)
 
 # Shuffle Indicator
-%Vl(metadata,178,16,50,26,4)
+%Vl(controls,178,16,50,26,4)
 %al%?ps<SHUF>
 %T(-12,0,35,35,shuffle)
 
 # Repeat Indicator
-%Vl(metadata,230,16,76,26,4)
+%Vl(controls,230,16,76,26,4)
 %ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>
 %T(-12,0,52,35,repmode)
 
 # Repeat Mode Indicator
-%Vl(metadata,308,16,52,26,4)
+%Vl(controls,308,16,52,26,4)
 %ar%?mm<|ALL|ONE|SHUF|A-B>
 
 # Peak Meters
@@ -168,12 +168,13 @@
 ##### Locked (BW Monochrome) #####
 ##################################
 # Same layout as the play screen (the "metadata" viewports below are shown
-# in both states). While locked, the top-bar clock becomes a LOCKED badge,
+# in both states). While locked, a LOCKED badge takes the shuffle and
+# repeat labels' place in the middle of the top bar,
 # and the touch controls at the bottom give way to date, clock and battery.
 # Fonts: only slots loaded with %Fl above (4, 5, 6, 8).
 
-# Lock Indicator (in place of the top-bar clock)
-%Vl(lockscreen,-128,15,80,28,4)
+# Lock Indicator (centred in the top bar)
+%Vl(lockscreen,200,15,80,28,4)
 %acLOCKED%Vs(invert)
 
 # Day

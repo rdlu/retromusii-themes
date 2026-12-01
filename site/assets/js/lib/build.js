@@ -77,6 +77,7 @@ export function design({ data, variantKey, size, accent, name, store, tpl, by, f
  * iconset; sample: overrides for the sample track.
  */
 export function preview(d, { store, images, icons, sample = {} }) {
+  let viz = null;   // where the fork's visualizer goes, if the skin has one
   const cfg = Object.fromEntries(d.cfg.split('\n').filter((l) => l.includes(': ') && !l.startsWith('#'))
     .map((l) => l.split(': ')));
   const theme = { fg: cfg['foreground color'], bg: cfg['background color'] };
@@ -92,6 +93,7 @@ export function preview(d, { store, images, icons, sample = {} }) {
       font: (slot) => face(slot === 1 ? d.roles.menu : byFile[skin.fonts[slot]]),
       image: (id) => images[skin.images[id]?.file || id],
       art: (scr, x, y, w, h) => drawArt(scr, x, y, w, h, d.accent),
+      viz: (rect) => { viz = rect; },
     };
     const scr = new Screen();
     const ui = renderSkin(scr, skin, { ...SAMPLE, ...sample, ...state }, res, theme);
@@ -103,7 +105,7 @@ export function preview(d, { store, images, icons, sample = {} }) {
     }
     return scr;
   };
-  return { play: draw(d.wps, {}), lock: draw(d.wps, { hold: true }), menu: draw(d.sbs, {}) };
+  return { play: draw(d.wps, {}), lock: draw(d.wps, { hold: true }), menu: draw(d.sbs, {}), viz };
 }
 
 /** The README that goes in the package. */
@@ -188,8 +190,9 @@ menu font, the play screen and status bar skins, the colours and the line
 selector, the icons, the status and scroll bars (off), line padding in
 lists (${d.list.padding === 'auto' ? 'automatic: finger-sized lines' : `${d.list.padding} px: more lines on screen`}) and the line separator.
 
-${d.firmware === 'fork' ? `While the keys are locked, a LOCKED badge takes the clock's place in the
-top bar; the rest of the play screen stays as it is.` : `While the keys are locked, the play screen is a lock screen: the peak
+${d.firmware === 'fork' ? `While the keys are locked, a LOCKED badge takes the shuffle and repeat
+labels' place in the middle of the top bar; the rest of the play screen
+stays as it is.` : `While the keys are locked, the play screen is a lock screen: the peak
 meters and seek buttons give way to the date, a large clock and the
 battery level.`} The
 R1's keys have no Key Lock among them; bind one for the play screen with
@@ -216,9 +219,11 @@ In this package
 ${line('menu', 'Menus')}
 ${line('title', 'Track title')}
 ${line('body', 'Artist and album')}
-${line('bar', 'Top bar')}
-${line('small', 'Badges and times')}
-${d.firmware === 'fork' ? `${line('date', 'Genre and playlist')}
+${d.firmware === 'fork' ? `${line('bar', 'Top bar, volume and times')}
+${line('small', 'Codec and bitrate badges')}
+` : `${line('bar', 'Top bar')}
+${line('small', 'Badges, volume and times')}
+`}${d.firmware === 'fork' ? `${line('date', 'Genre and playlist')}
 ${line('label', 'Menu bar labels')}` : `${line('big', 'Lock-screen clock')}
 ${line('date', 'Lock-screen date')}
 ${line('label', 'Lock-screen label')}`}

@@ -36,8 +36,14 @@ disableKinds = ["taxonomy", "term", "RSS"]
     [menu.main.params]
       type = "search"
   [[menu.main]]
-    name = "Theme"
+    name = "GitHub"
     weight = 4
+    url = "https://github.com/rdlu/retromusii-themes"
+    [menu.main.params]
+      icon = "github"
+  [[menu.main]]
+    name = "Theme"
+    weight = 5
     [menu.main.params]
       type = "theme-toggle"
 

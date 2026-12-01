@@ -41,10 +41,10 @@ Themes generated in this repository (rather than by the builder) leave Line Padd
 
 ## The lock screen
 
-In themes built for the R1 Bluetooth fork, locking the keys only turns the top-bar clock into a LOCKED badge. In themes built for upstream Rockbox (see [Which Rockbox build](../compatibility/)), the play screen becomes a lock screen: the same album art and track, but the touch controls give way to the date, a large clock and the battery level, and a LOCKED badge takes the clock's place in the top bar.
+In themes built for the R1 Bluetooth fork, locking the keys only puts a LOCKED badge in the middle of the top bar, in place of the shuffle and repeat labels. In themes built for upstream Rockbox (see [Which Rockbox build](../compatibility/)), the play screen becomes a lock screen: the same album art and track, but the touch controls give way to the date, a large clock and the battery level, and the LOCKED badge sits in the middle of the top bar.
 
 The R1 has no lock switch, and Rockbox's keys for it have no Key Lock among them. To get one, bind a button to Key Lock for the play screen with Rockbox's Keyremap plugin (Plugins > Applications); a short press of the power button suits it.
 
 ## Album art
 
-The play screen shows art at 440x440 (smaller at the extra size, where the text takes some of its room). Rockbox uses art embedded in the track, or a `cover.jpg` next to it.
+Themes built for the R1 Bluetooth fork show the art as wide as the screen, 480x480; themes built for upstream Rockbox at 440x440. Either is smaller at the extra size of some font sets, where the text takes some of its room. Rockbox uses art embedded in the track, or a `cover.jpg` next to it.

@@ -348,6 +348,8 @@ export function renderSkin(scr, skin, st, res, theme) {
             }
             case 'Cl': ctx.art = el.args.map((s) => parseInt(s, 10)); break;
             case 'Cd': if (ctx.art) res.art(scr, vp.x + ctx.art[0], vp.y + ctx.art[1], ctx.art[2], ctx.art[3]); break;
+            // the fork's visualizer: the page animates it (lib/viz.js)
+            case 'vz': if (ctx.art) res.viz?.({ x: vp.x + ctx.art[0], y: vp.y + ctx.art[1], w: ctx.art[2], h: ctx.art[3] }); break;
             case 'pb': if (el.args.length) drawBar(scr, vp, colors, el, st.progress, res); break;
             case 'pL': drawBar(scr, vp, colors, el, st.peakL, res); break;
             case 'pR': drawBar(scr, vp, colors, el, st.peakR, res); break;

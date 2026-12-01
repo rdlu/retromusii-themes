@@ -5,7 +5,7 @@ weight: 1
 
 A theme from the [builder](../../builder/) is a zip whose `.rockbox` folder mirrors the one on the player's SD card. Installing it is extracting it onto the card; the same steps are in the zip's README.
 
-The builder's default theme works on any Rockbox build for the R1. One built for the R1 Bluetooth fork needs that fork: see [Which Rockbox build](../compatibility/).
+The builder makes themes for the R1 Bluetooth fork by default, with its visualizer; those need that fork. For upstream Rockbox, set **Rockbox build** to Rockbox: see [Which Rockbox build](../compatibility/).
 
 {{% steps %}}
 

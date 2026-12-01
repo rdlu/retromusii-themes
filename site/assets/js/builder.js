@@ -7,6 +7,7 @@ import { parseBmp } from './lib/bmp.js';
 import { zip } from './lib/zip.js';
 import { SIZES, isTtf } from './lib/theme.js';
 import { design, preview, assemble, variantFonts, suggestName, cleanName, hasForkTags } from './lib/build.js';
+import { Visualizer, FPS } from './lib/viz.js';
 
 const root = document.getElementById('rm-builder');
 const BASE = root.dataset.assets;
@@ -23,8 +24,8 @@ const SIZE_NOTES = {
   extra: 'One step up, for reading at arm\'s length. The album art gives up some room to the text.',
 };
 const FIRMWARE = [
-  ['upstream', 'Rockbox', 'Works on upstream Rockbox for the R1 and on the R1 Bluetooth fork. Peak meters and seek buttons at the bottom of the play screen.'],
-  ['fork', 'R1 Bluetooth fork', 'The fork\'s visualizer over album art as wide as the screen, with volume and progress at the bottom in place of the peak meters and seek buttons. Only for a fork build that has the visualizer: on any other build the play screen does not load.'],
+  ['fork', 'R1 Bluetooth fork', 'A music visualizer over album art as wide as the screen, with volume and progress at the bottom. Needs the R1 Bluetooth fork of Rockbox: on any other build the play screen does not load.'],
+  ['upstream', 'Rockbox', 'Works on upstream Rockbox for the R1 and on the fork, without the visualizer: peak meters and seek buttons at the bottom of the play screen, and smaller album art.'],
 ];
 const SAMPLES = [
   ['English', {}],
@@ -33,7 +34,7 @@ const SAMPLES = [
   ['A long title', { title: 'A Title Long Enough That It Has To Scroll', artist: 'Night Drive Club', album: 'Whole Numbers' }],
 ];
 
-const state = { variant: null, size: 'comfortable', accent: null, firmware: 'upstream', screen: 'play', sample: 0, named: false };
+const state = { variant: null, size: 'comfortable', accent: null, firmware: 'fork', screen: 'play', sample: 0, named: false };
 let data, manifest, store, tpl, images, icons, rawImages, rawIcons;
 let current = null;   // the designed theme on screen
 let generation = 0;   // to drop the result of a stale refresh
@@ -80,12 +81,12 @@ function readHash() {
   if (data.variants[key]) state.variant = key;
   if (SIZES.includes(p.get('size'))) state.size = p.get('size');
   if (/^[0-9a-f]{6}$/i.test(p.get('color') || '')) state.accent = p.get('color').toUpperCase();
-  if (p.get('build') === 'fork' && hasForkTags(tpl.wps)) state.firmware = 'fork';
+  if (p.get('build') === 'upstream' || !hasForkTags(tpl.wps)) state.firmware = 'upstream';
 }
 
 function writeHash() {
   const p = new URLSearchParams({ fonts: state.variant.replace('RetroMusii-', ''), size: state.size, color: state.accent });
-  if (state.firmware === 'fork') p.set('build', 'fork');
+  if (state.firmware === 'upstream') p.set('build', 'upstream');
   history.replaceState(null, '', `#${p}`);
 }
 
@@ -202,11 +203,34 @@ async function refresh() {
   }
 }
 
+let anim = null;   // the running visualizer: { viz, frame, timer }
+
 function paint() {
   if (!current) return;
   const screens = preview(current, { store, images, icons, sample: SAMPLES[state.sample][1] });
   const scr = screens[state.screen];
-  $('rm-canvas').getContext('2d').putImageData(new ImageData(scr.data, scr.w, scr.h), 0, 0);
+  const ctx = $('rm-canvas').getContext('2d');
+  const frame = new ImageData(scr.data, scr.w, scr.h);
+  ctx.putImageData(frame, 0, 0);
+  animate(screens.viz && state.screen !== 'menu' ? { rect: screens.viz, frame, ctx, color: current.accent } : null);
+}
+
+/** Run the fork's visualizer over the album art, or stop it. */
+function animate(on) {
+  if (anim) clearInterval(anim.timer);
+  anim = null;
+  if (!on) return;
+  const viz = new Visualizer(on.rect);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t0 = performance.now();
+  const tick = () => {
+    if (document.hidden) return;
+    viz.step(still ? 1.03 : (performance.now() - t0) / 1000);
+    on.ctx.putImageData(on.frame, 0, 0);
+    viz.draw(on.ctx, on.color);
+  };
+  tick();
+  anim = { timer: still ? null : setInterval(tick, 1000 / FPS) };
 }
 
 // ---- download ---------------------------------------------------------------
