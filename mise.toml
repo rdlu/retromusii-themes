@@ -4,13 +4,12 @@
 # top, so settings and other themes on the card are left alone.
 #
 # Machine-specific settings go in mise.local.toml (gitignored) or the
-# environment, e.g. SDCARD = "/run/media/me/MUSIC".
+# environment, e.g. SDCARD = "/run/media/me/MUSIC" (the card's mount point,
+# for deploy:sd).
 
 [env]
 # The card's .rockbox folder as seen over adb
 R1_ROCKBOX = "/data/mnt/sd_0/.rockbox"
-# Mount point of the SD card (card reader or USB mass storage)
-SDCARD = "{{ get_env(name='SDCARD', default='') }}"
 # Rockbox's host tools (convbdf), from a built rockbox checkout
 RB_TOOLS = "{{ get_env(name='RB_TOOLS', default=config_root ~ '/../rockbox/tools') }}"
 
@@ -42,6 +41,39 @@ description = "Restart Rockbox on the R1 cleanly (SIGINT), so it reloads skins a
 run = '''
 adb shell 'cd /; P=$(pidof rockbox.r1); if [ -n "$P" ]; then kill -INT $P; for i in $(seq 1 100); do [ -d /proc/$P ] || break; usleep 250000; done; fi; start-stop-daemon -S -b -x /usr/bin/bootloader.rb' </dev/null
 '''
+
+[tasks.build]
+description = "Regenerate everything: the base fonts, then the RetroMusii variants"
+depends = ["fonts"]
+run = "python3 -I tools/variants.py"
+
+[tasks.check]
+description = "Check the themes offline: files the .cfg names exist, skins load only fonts and images in the repo"
+run = "python3 -I tools/check.py"
+
+[tasks.preview]
+description = "Deploy over adb, switch to a theme and screenshot it: mise run preview RetroMusii-DOS"
+run = '''
+set -e
+mise run check
+mise run deploy:adb
+tools/r1-apply.sh "$1"
+sleep 5; adb wait-for-device; sleep 10
+mkdir -p shots
+tools/r1-shot.sh "shots/$1-$(date +%Y%m%d-%H%M%S).png"
+'''
+
+[tasks.variants]
+description = "Regenerate the RetroMusii variants (themes, skins, fonts) from RetroMusii-ModernB"
+run = "python3 -I tools/variants.py"
+
+[tasks.apply]
+description = "Switch the R1 to a theme over adb: mise run apply RetroMusii-DOS"
+run = "tools/r1-apply.sh"
+
+[tasks.screenshots]
+description = "Refresh docs/screenshots/: each theme's play screen and menu, over adb"
+run = "tools/screenshots.sh"
 
 [tasks.shot]
 description = "Screenshot the R1 into shots/<timestamp>.png"

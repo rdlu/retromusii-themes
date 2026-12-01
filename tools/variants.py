@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Generate the RetroMusii theme variants from RetroMusii-ModernB.
+
+usage: tools/variants.py [name ...]     (default: every variant)
+
+Each variant swaps RetroMusii-ModernB's fonts for one of picopadii's font pairs,
+scaled by whole numbers so the pixels stay square, and adds an accent colour
+(Material 200-300 tones, which read well on black). The layout follows the
+fonts: the track title is always larger than the rest and in a different
+font from the artist and album; the top bar packs its labels by character width, and the artist /
+title / album rows stack by font height.
+
+Writes rockbox/themes/<name>.cfg, rockbox/wps/<name>.wps and .sbs, the
+images in rockbox/wps/<name>/ (copied from RetroMusii-ModernB), and the scaled
+fonts in rockbox/fonts/. Needs Rockbox's convbdf (RB_TOOLS, as in
+build-fonts.sh).
+"""
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RB = os.path.join(ROOT, 'rockbox')
+SRC = os.path.join(ROOT, 'fonts-src')
+CONVBDF = os.path.join(os.environ.get('RB_TOOLS', os.path.join(ROOT, '..', 'rockbox', 'tools')), 'convbdf')
+TEMPLATE = 'RetroMusii-ModernB'
+
+# label, source BDF (in fonts-src/), and the licence line for the headers
+FONTS = {
+    'IBMVGA':   ('oldschool/ibm-vga-8x14.bdf', 'BmPlus IBM VGA 8x14 (CC BY-SA 4.0, VileR)'),
+    'IBMBIOS':  ('oldschool/ibm-bios-8x8.bdf', 'BmPlus IBM BIOS 8x8 (CC BY-SA 4.0, VileR)'),
+    'Fixed6x13B': ('misc-fixed/misc-fixed-6x13B.bdf', 'misc-fixed 6x13B (public domain)'),
+    'Fixed5x8': ('misc-fixed/misc-fixed-5x8.bdf', 'misc-fixed 5x8 (public domain)'),
+    'Departure': ('departure-mono/departure-mono-11.bdf', 'Departure Mono (OFL 1.1, Helena Zhang)'),
+    'Tiny5':    ('tiny5/tiny5.bdf', 'Tiny5 (OFL 1.1, the Tiny5 Project Authors)'),
+    'BESCII':   ('bescii/bescii-mono.bdf', 'BESCII Mono (CC0, Damian Vila)'),
+    'Arcade':   ('arcade/arcade.bdf', 'Arcade, from Press Start 2P (OFL 1.1, CodeMan38)'),
+    'Pico8':    ('pico8/pico8.bdf', 'PICO-8 font (CC0, Lexaloffle Games)'),
+}
+
+# Font roles (WPS slot): title (2), body: artist and album (3), top bar (4),
+# label: the lock screen's Battery (5), big: the lock-screen clock and
+# battery (6), small: badges, times, volume (7), date: the lock screen's (8),
+# menu: the theme font.
+VARIANTS = {
+    'RetroMusii-DOS': {
+        'desc': "picopadii's DOS fonts, amber",
+        'accent': 'FFD54F',  # Material Amber 300
+        'title': ('IBMBIOS', 4), 'body': ('IBMVGA', 2), 'bar': ('IBMBIOS', 2),
+        'label': ('IBMBIOS', 1), 'big': ('IBMVGA', 3), 'small': ('IBMBIOS', 1),
+        'date': ('IBMVGA', 1), 'menu': ('IBMVGA', 3),
+    },
+    'RetroMusii-Unix': {
+        'desc': "picopadii's Unix fonts, terminal green",
+        'accent': 'AED581',  # Material Light Green 300
+        'title': ('Fixed5x8', 4), 'body': ('Fixed6x13B', 2), 'bar': ('Fixed6x13B', 2),
+        'label': ('Fixed5x8', 1), 'big': ('Fixed6x13B', 3), 'small': ('Fixed6x13B', 1),
+        'date': ('Fixed6x13B', 1), 'menu': ('Fixed6x13B', 3),
+    },
+    'RetroMusii-ModernA': {
+        'desc': "picopadii's Modern A fonts, indigo",
+        'accent': '9FA8DA',  # Material Indigo 200
+        'title': ('Tiny5', 4), 'body': ('Departure', 2), 'bar': ('Departure', 2),
+        'label': ('Tiny5', 1), 'big': ('Departure', 3), 'small': ('Tiny5', 2),
+        'date': ('Departure', 1), 'menu': ('Departure', 3),
+    },
+    'RetroMusii-Commodore': {
+        'desc': "picopadii's Commodore font, C64 blue",
+        'accent': '8C9EFF',  # Material Indigo A100
+        'title': ('Arcade', 4), 'body': ('BESCII', 3), 'bar': ('BESCII', 2),
+        'label': ('BESCII', 1), 'big': ('BESCII', 4), 'small': ('BESCII', 1),
+        'date': ('BESCII', 2), 'menu': ('BESCII', 4),
+    },
+    'RetroMusii-Arcade': {
+        'desc': "picopadii's Arcade fonts, pink",
+        'accent': 'F48FB1',  # Material Pink 200
+        'title': ('Arcade', 4), 'body': ('Pico8', 4), 'bar': ('Arcade', 2),
+        'label': ('Pico8', 1), 'big': ('Arcade', 4), 'small': ('Pico8', 2),
+        'date': ('Pico8', 3), 'menu': ('Arcade', 4),
+    },
+}
+
+
+def bdf_metrics(path):
+    """(line height, widest advance) of a BDF font."""
+    asc = desc = width = 0
+    for line in open(path, encoding='latin-1'):
+        f = line.split()
+        if not f:
+            continue
+        if f[0] == 'FONT_ASCENT':
+            asc = int(f[1])
+        elif f[0] == 'FONT_DESCENT':
+            desc = int(f[1])
+        elif f[0] == 'DWIDTH':
+            width = max(width, int(f[1]))
+    return asc + desc, width
+
+
+class Font:
+    def __init__(self, label, n):
+        self.label, self.n = label, n
+        self.src = os.path.join(SRC, FONTS[label][0])
+        h, w = bdf_metrics(self.src)
+        self.h, self.cw = h * n, w * n
+        self.file = '%02d-%s.fnt' % (self.h, label)
+
+    def build(self, tmp):
+        out = os.path.join(RB, 'fonts', self.file)
+        src = self.src
+        if self.n > 1:
+            src = os.path.join(tmp, '%s-x%d.bdf' % (self.label, self.n))
+            subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'tools', 'bdfscale.py'),
+                            self.src, src, str(self.n)], check=True)
+        subprocess.run([CONVBDF, '-f', '-l', '65535', '-o', out, src], check=True,
+                       stdout=subprocess.DEVNULL)
+
+
+def sub(text, pairs, what):
+    for old, new in pairs:
+        if text.count(old) != 1:
+            raise SystemExit('%s: expected one %r' % (what, old))
+        text = text.replace(old, new)
+    return text
+
+
+def topbar(f):
+    """Viewports of the top bar for a font: x positions packed by width."""
+    h, cw = f.h, f.cw
+    y = max(0, 29 - (h + 2) // 2)
+    vh = h + 2
+    clock_w = 5 * cw + 4
+    clock_x = 432 - clock_w
+    if cw <= 12:   # RetroMusii-ModernB's layout
+        track = ('%Vl(metadata,56,{y},{w},{vh},4)\n%al%pp %Sx(of) %pe').format(y=y, w=9 * cw + 12, vh=vh)
+        x = 56 + 9 * cw + 12 + 2
+        shuf = '%Vl(metadata,{x},{y},{w},{vh},4)\n%al%?ps<SHUF>'.format(x=x, y=y, w=4 * cw + 2, vh=vh)
+        x += 4 * cw + 2 + 2
+        rep = '%Vl(metadata,{x},{y},{w},{vh},4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>'.format(
+            x=x, y=y, w=6 * cw + 4, vh=vh)
+        x += 6 * cw + 4 + 2
+        mode = '%Vl(metadata,{x},{y},{w},{vh},4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>'.format(
+            x=x, y=y, w=4 * cw + 4, vh=vh)
+    else:          # wide fonts: "7/13", SHUF, R:ALL
+        track = '%Vl(metadata,56,{y},{w},{vh},4)\n%al%pp/%pe'.format(y=y, w=7 * cw, vh=vh)
+        x = 56 + 7 * cw + 8
+        shuf = '%Vl(metadata,{x},{y},{w},{vh},4)\n%al%?ps<SHUF>'.format(x=x, y=y, w=4 * cw, vh=vh)
+        x += 4 * cw + 8
+        rep = '%Vl(metadata,{x},{y},{w},{vh},4)\n%al%?mm<|R:ALL|R:ONE|R:SHF|A-B>'.format(
+            x=x, y=y, w=5 * cw, vh=vh)
+        mode = None
+    clock = '%Vl(controls,{x},{y},{w},{vh},4)'.format(x=clock_x, y=y, w=clock_w, vh=vh)
+    badge_w = 6 * cw + 8
+    badge = '%Vl(lockscreen,{x},{y},{w},{vh},4)'.format(x=434 - badge_w, y=max(0, y - 1), w=badge_w, vh=vh + 2)
+    return y, vh, clock_x, clock_w, badge_w, track, shuf, rep, mode, clock, badge
+
+
+def make(name, v, tmp):
+    acc = v['accent']
+    roles = {r: Font(*v[r]) for r in ('title', 'body', 'bar', 'label', 'big', 'small', 'date', 'menu')}
+    T, B, S = roles['title'], roles['body'], roles['small']
+    if T.h <= B.h or T.label == B.label:
+        raise SystemExit('%s: the title must be larger than the artist/album text, '
+                         'in another font' % name)
+    for f in {f.file: f for f in roles.values()}.values():
+        f.build(tmp)
+    used = sorted({FONTS[f.label][1] for f in roles.values()})
+    head = ('# {n}: OneBitMono with {d} (generated by tools/variants.py).\n# Fonts: {f}.\n'
+            .format(n=name, d=v['desc'], f='; '.join(used)))
+
+    # --- WPS
+    wps = open(os.path.join(RB, 'wps', TEMPLATE + '.wps'), encoding='utf-8').read()
+    old_head = wps[:wps.index('# Theme by:')]
+    y, vh, clock_x, clock_w, badge_w, track, shuf, rep, mode, clock, badge = topbar(roles['bar'])
+    # metadata rows: artist, title, album between y=546 and the volume row
+    rows_h = 2 * B.h + T.h
+    gap = max(0, min(8, (100 - rows_h) // 2))
+    y_art = 546
+    y_tit = y_art + B.h + gap
+    y_alb = y_tit + T.h + gap
+    sh = max(12, S.h)
+    pairs = [
+        (old_head, head),
+        ('%Fl(2,30-Pico8.fnt)\n%Fl(3,26-Cozette.fnt)\n%Fl(4,24-Spleen.fnt)\n%Fl(5,08-Spleen.fnt)\n'
+         '%Fl(6,32-Spleen.fnt)\n%Fl(7,12-Spleen.fnt)\n%Fl(8,13-Cozette.fnt)',
+         '\n'.join('%%Fl(%d,%s)' % (i, roles[r].file) for i, r in
+                   ((2, 'title'), (3, 'body'), (4, 'bar'), (5, 'label'), (6, 'big'), (7, 'small'), (8, 'date')))),
+        ('%Vl(metadata,24,22,25,13,-)', '%%Vl(metadata,24,%d,25,13,-)' % (y + vh // 2 - 6)),
+        ('%Vl(metadata,56,16,120,26,4)\n%al%pp %Sx(of) %pe', track),
+        ('%Vl(controls,-114,16,64,26,4)', clock),
+        ('%Vl(metadata,178,16,50,26,4)\n%al%?ps<SHUF>', shuf),
+        ('%Vl(metadata,230,16,76,26,4)\n%ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>', rep),
+        ('%Vl(metadata,308,16,52,26,4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>', mode or '# (repeat mode is in the label above)'),
+        ('%Vl(metadata,437,23,23,10,-)', '%%Vl(metadata,437,%d,23,10,-)' % (y + vh // 2 - 5)),
+        ('%Vl(lockscreen,-128,15,80,28,4)\n%acLOCKED%Vs(invert)', badge + '\n%%Vf(%s)\n%%acLOCKED%%Vs(invert)' % acc),
+        ('%Vl(metadata,20,546,330,30,3)', '%%Vl(metadata,20,%d,350,%d,3)' % (y_art, B.h + 2)),
+        ('%Vl(metadata,375,549,40,15,7)', '%%Vl(metadata,375,%d,40,%d,7)' % (y_art + 3, max(15, S.h + 3))),
+        ('%Vl(metadata,420,549,40,15,7)', '%%Vl(metadata,420,%d,40,%d,7)' % (y_art + 3, max(15, S.h + 3))),
+        ('%Vl(metadata,20,580,440,30,2)\n%al%s%it\n%T(0,0,420,30,trackinfo)',
+         '%%Vl(metadata,20,%d,440,%d,2)\n%%Vf(%s)\n%%al%%s%%it\n%%T(0,0,420,%d,trackinfo)' % (y_tit, T.h + 2, acc, T.h)),
+        ('%Vl(metadata,20,614,440,28,3)', '%%Vl(metadata,20,%d,440,%d,3)' % (y_alb, B.h + 2)),
+        ('%Vl(metadata,420,653,42,12,7)\n%ac%?if', '%%Vl(metadata,392,%d,70,%d,7)\n%%ar%%?if' % (659 - sh // 2, sh)),
+        ('%T(0,0,40,12,volup)', '%%T(0,0,70,%d,volup)' % sh),
+        ('%Vl(metadata,28,653,35,12,7)', '%%Vl(metadata,20,%d,62,%d,7)' % (659 - sh // 2, sh)),
+        ('%Vl(metadata,90,658,300,1,-)', '%%Vl(metadata,90,658,300,1,-)\n%%Vf(%s)' % acc),
+        ('%Vl(metadata,18,685,35,15,7)', '%%Vl(metadata,14,%d,44,%d,7)' % (693 - sh // 2, max(15, sh))),
+        ('%Vl(metadata,426,685,35,15,7)\n%ac%pt', '%%Vl(metadata,422,%d,44,%d,7)\n%%ar%%pt' % (693 - sh // 2, max(15, sh))),
+        ('%Vl(metadata,60,688,360,11,-)', '%%Vl(metadata,60,688,360,11,-)\n%%Vf(%s)' % acc),
+        ('%Vl(controls,100,728,140,30,-)', '%%Vl(controls,100,728,140,30,-)\n%%Vf(%s)' % acc),
+        ('%Vl(controls,240,728,140,30,-)', '%%Vl(controls,240,728,140,30,-)\n%%Vf(%s)' % acc),
+        ('%Vl(lockscreen,20,740,200,50,6)', '%%Vl(lockscreen,20,740,240,50,6)\n%%Vf(%s)' % acc),
+    ]
+    wps = sub(wps, pairs, name + '.wps')
+    open(os.path.join(RB, 'wps', name + '.wps'), 'w', encoding='utf-8').write(wps)
+
+    # --- SBS (the menus' status bar)
+    sbs = open(os.path.join(RB, 'wps', TEMPLATE + '.sbs'), encoding='utf-8').read()
+    title_w = clock_x - 8 - badge_w - 8 - 24
+    np_h = B.h + 2
+    pairs = [
+        (sbs[:sbs.index('# Theme by:')], head),
+        ('%Fl(2,08-Spleen.fnt)\n%Fl(3,26-Cozette.fnt)\n%Fl(4,12-Spleen.fnt)\n%Fl(5,24-Spleen.fnt)',
+         '%%Fl(2,%s)\n%%Fl(3,%s)\n%%Fl(4,%s)\n%%Fl(5,%s)' % (roles['label'].file, B.file, S.file, roles['bar'].file)),
+        ('%Vl(info,24,16,300,26,5)', '%%Vl(info,24,%d,%d,%d,5)' % (y, title_w, vh)),
+        ('%V(260,16,80,26,5)\n%Vf(ffffff)', '%%V(%d,%d,%d,%d,5)\n%%Vf(%s)' % (clock_x - 8 - badge_w, y, badge_w, vh, acc)),
+        ('%Vl(info,-114,16,64,26,5)', '%%Vl(info,%d,%d,%d,%d,5)' % (clock_x, y, clock_w, vh)),
+        ('%Vl(info,437,23,23,10,-)', '%%Vl(info,437,%d,23,10,-)' % (y + vh // 2 - 5)),
+        ('%Vl(info,60,760,380,28,3)', '%%Vl(info,60,%d,380,%d,3)' % (774 - np_h // 2, np_h)),
+    ]
+    sbs = sub(sbs, pairs, name + '.sbs')
+    open(os.path.join(RB, 'wps', name + '.sbs'), 'w', encoding='utf-8').write(sbs)
+
+    # --- theme .cfg
+    cfg = open(os.path.join(RB, 'themes', TEMPLATE + '.cfg'), encoding='utf-8').read()
+    cfg_head = cfg[:cfg.index('# Theme by:')]
+    pairs = [
+        (cfg_head, head),
+        ('selector type: bar (inverse)', 'selector type: bar (color)\nline selector start color: %s\n'
+         'line selector text color: 000000' % acc),
+        ('font: /.rockbox/fonts/39-Cozette.fnt', 'font: /.rockbox/fonts/' + roles['menu'].file),
+        ('wps: /.rockbox/wps/%s.wps' % TEMPLATE, 'wps: /.rockbox/wps/%s.wps' % name),
+        ('sbs: /.rockbox/wps/%s.sbs' % TEMPLATE, 'sbs: /.rockbox/wps/%s.sbs' % name),
+    ]
+    cfg = sub(cfg, pairs, name + '.cfg')
+    open(os.path.join(RB, 'themes', name + '.cfg'), 'w', encoding='utf-8').write(cfg)
+
+    imgs = os.path.join(RB, 'wps', name)
+    shutil.rmtree(imgs, ignore_errors=True)
+    shutil.copytree(os.path.join(RB, 'wps', TEMPLATE), imgs)
+    print('%-16s menu %s, title %s, body %s, bar %s, small %s' % (
+        name, roles['menu'].file, T.file, B.file, roles['bar'].file, S.file))
+
+
+def main(names):
+    if not os.access(CONVBDF, os.X_OK):
+        raise SystemExit('convbdf not found at %s (set RB_TOOLS)' % CONVBDF)
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in names or VARIANTS:
+            make(name, VARIANTS[name], tmp)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
