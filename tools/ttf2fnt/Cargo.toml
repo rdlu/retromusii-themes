@@ -1,0 +1,21 @@
+[package]
+name = "ttf2fnt"
+version = "0.1.0"
+edition = "2021"
+description = "TTF/OTF to Rockbox .fnt in the browser: a port of Rockbox's convttf for the theme builder"
+license = "GPL-2.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ttf-parser = { version = "0.25", default-features = false, features = ["std"] }
+ab_glyph_rasterizer = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

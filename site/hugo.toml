@@ -1,0 +1,56 @@
+# The RetroMusii site: documentation and the in-browser theme builder.
+# Build with `mise run site:build` (or site:serve); see docs/develop.
+baseURL = "/"
+title = "RetroMusii"
+enableGitInfo = false
+disableKinds = ["taxonomy", "term", "RSS"]
+
+[module]
+  [[module.imports]]
+    path = "github.com/imfing/hextra"
+  # The screenshots live with the repository's README
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "../docs/screenshots"
+    target = "static/screenshots"
+
+[markup.goldmark.renderer]
+  unsafe = true
+[markup.highlight]
+  noClasses = false
+
+[menu]
+  [[menu.main]]
+    name = "Builder"
+    pageRef = "/builder"
+    weight = 1
+  [[menu.main]]
+    name = "Docs"
+    pageRef = "/docs"
+    weight = 2
+  [[menu.main]]
+    name = "Search"
+    weight = 3
+    [menu.main.params]
+      type = "search"
+  [[menu.main]]
+    name = "Theme"
+    weight = 4
+    [menu.main.params]
+      type = "theme-toggle"
+
+[params]
+  description = "Pixel-font themes for Rockbox on the HiBy R1, and a builder that makes your own in the browser."
+  [params.navbar]
+    displayTitle = true
+    displayLogo = false
+  [params.footer]
+    displayCopyright = false
+    displayPoweredBy = true
+  [params.page]
+    width = "wide"
+  [params.theme]
+    default = "dark"
+    displayToggle = true

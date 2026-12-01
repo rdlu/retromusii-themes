@@ -23,11 +23,11 @@ python3 -I "$root/tools/bdfscale.py" "$root/fonts-src/cozette/cozette.bdf" "$tmp
 python3 -I "$root/tools/bdfscale.py" "$root/fonts-src/cozette/cozette.bdf" "$tmp/cozette-x3.bdf" 3
 "$convbdf" -f -l 65535 -o "$out/39-Cozette.fnt" "$tmp/cozette-x3.bdf"
 
-# PICO-8 (3x5 glyphs on a 4x6 cell), scaled 5x: a 30 px line. ASCII only.
+# Tiny8 (3x5 glyphs on a 4x6 cell), scaled 7x: a 42 px line. ASCII only.
 # Needs convbdf with the fix for monospaced glyphs wider than 16 px (rockbox
 # commit "convbdf: fix glyph offsets ..."); older ones garble it.
-python3 -I "$root/tools/bdfscale.py" "$root/fonts-src/pico8/pico8.bdf" "$tmp/pico8-x5.bdf" 5
-"$convbdf" -f -o "$out/30-Pico8.fnt" "$tmp/pico8-x5.bdf"
+python3 -I "$root/tools/bdfscale.py" "$root/fonts-src/tiny8/tiny8.bdf" "$tmp/tiny8-x7.bdf" 7
+"$convbdf" -f -o "$out/42-Tiny8.fnt" "$tmp/tiny8-x7.bdf"
 
 # Spleen: every native size, named by pixel height.
 for sz in 5x8 6x12 8x16 12x24 16x32; do
@@ -35,4 +35,4 @@ for sz in 5x8 6x12 8x16 12x24 16x32; do
     "$convbdf" -f -o "$out/$(printf %02d "$h")-Spleen.fnt" "$root/fonts-src/spleen/spleen-$sz.bdf"
 done
 
-ls -l "$out"/*-Cozette.fnt "$out"/*-Spleen.fnt "$out"/*-Pico8.fnt
+ls -l "$out"/*-Cozette.fnt "$out"/*-Spleen.fnt "$out"/*-Tiny8.fnt

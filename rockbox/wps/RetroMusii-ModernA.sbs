@@ -14,7 +14,7 @@
 
 # Preload Font
 %Fl(2,07-Tiny5.fnt)
-%Fl(3,22-Departure.fnt)
+%Fl(3,33-Departure.fnt)
 %Fl(4,14-Tiny5.fnt)
 %Fl(5,22-Departure.fnt)
 
@@ -60,7 +60,7 @@
 #%ar%bl%%
 
 #__Now Playing
-%Vl(info,60,762,380,24,3)
+%Vl(info,60,757,380,35,3)
 %?if(%mp, >, 1)<%ac%s%it - %ia - %id %(%ss(0,4, %iy)%)|>
 
 # Playback Icons

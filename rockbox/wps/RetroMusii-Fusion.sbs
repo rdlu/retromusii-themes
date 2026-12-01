@@ -14,7 +14,7 @@
 
 # Preload Font
 %Fl(2,08-Fusion8.fnt)
-%Fl(3,24-Fusion12.fnt)
+%Fl(3,36-Fusion12.fnt)
 %Fl(4,12-Fusion12.fnt)
 %Fl(5,24-Fusion12.fnt)
 
@@ -33,7 +33,7 @@
 # Display Viewports
 
 # Menu
-%Vi(menu,20,50,440,710,-)%Vf(-)%Vb(-)
+%Vi(menu,20,50,440,705,-)%Vf(-)%Vb(-)
 
 # Menu Title
 %Vl(info,24,16,248,26,5)
@@ -60,7 +60,7 @@
 #%ar%bl%%
 
 #__Now Playing
-%Vl(info,60,761,380,26,3)
+%Vl(info,60,755,380,38,3)
 %?if(%mp, >, 1)<%ac%s%it - %ia - %id %(%ss(0,4, %iy)%)|>
 
 # Playback Icons

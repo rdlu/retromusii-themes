@@ -1,0 +1,64 @@
+{{- /* The theme builder: markup here, behaviour in assets/js/builder.js. */ -}}
+{{- $css := resources.Get "css/builder.css" | minify | fingerprint -}}
+{{- $js := resources.Get "js/builder.js" | js.Build (dict "format" "esm" "target" "es2022" "minify" hugo.IsProduction) | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}">
+<div id="rm-builder" class="rm not-prose" data-assets="{{ "builder/" | relURL }}" data-docs="{{ "docs/install/" | relURL }}">
+  <div class="rm-controls">
+    <fieldset class="rm-group">
+      <legend>1. Fonts</legend>
+      <p class="rm-hint">Pixel fonts are scaled by whole numbers, so their pixels stay square. Smooth fonts are anti-aliased and all cover Japanese.</p>
+      <div id="rm-fonts" class="rm-fonts" role="radiogroup" aria-label="Font set"></div>
+    </fieldset>
+
+    <fieldset class="rm-group">
+      <legend>2. Size</legend>
+      <div id="rm-sizes" class="rm-segments" role="radiogroup" aria-label="Font size"></div>
+      <p id="rm-size-note" class="rm-hint"></p>
+    </fieldset>
+
+    <fieldset class="rm-group">
+      <legend>3. Colour</legend>
+      <div id="rm-swatches" class="rm-swatches" role="radiogroup" aria-label="Accent colour"></div>
+      <div class="rm-custom">
+        <label for="rm-color">Your own</label>
+        <input type="color" id="rm-color" value="#ffffff">
+        <input type="text" id="rm-hex" size="8" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Accent colour as hex">
+        <span id="rm-contrast" class="rm-hint"></span>
+      </div>
+    </fieldset>
+
+    <fieldset class="rm-group">
+      <legend>4. Rockbox build</legend>
+      <div id="rm-firmware" class="rm-segments" role="radiogroup" aria-label="Rockbox build"></div>
+      <p id="rm-firmware-note" class="rm-hint"></p>
+    </fieldset>
+
+    <fieldset class="rm-group">
+      <legend>5. Download</legend>
+      <label class="rm-field" for="rm-name">Theme name
+        <input type="text" id="rm-name" maxlength="48" spellcheck="false" autocomplete="off">
+      </label>
+      <button type="button" id="rm-build" class="rm-button" disabled>Build theme</button>
+      <p id="rm-status" class="rm-status" role="status" aria-live="polite"></p>
+      <p class="rm-hint">Everything is built in your browser; nothing is uploaded. Then follow the <a href="{{ "docs/install/" | relURL }}">install steps</a>, which are also in the zip.</p>
+    </fieldset>
+  </div>
+
+  <div class="rm-preview">
+    <div class="rm-tabs" role="tablist" aria-label="Preview screen">
+      <button type="button" role="tab" data-screen="play" aria-selected="true">Play screen</button>
+      <button type="button" role="tab" data-screen="lock" aria-selected="false">Locked</button>
+      <button type="button" role="tab" data-screen="menu" aria-selected="false">Menu</button>
+    </div>
+    <div class="rm-device" id="rm-device">
+      <canvas id="rm-canvas" width="480" height="800" aria-label="Preview of the theme on the player's 480 by 800 screen"></canvas>
+      <div id="rm-busy" class="rm-busy" hidden></div>
+    </div>
+    <label class="rm-field rm-sample" for="rm-sample">Sample text
+      <select id="rm-sample"></select>
+    </label>
+    <p class="rm-hint">Drawn from the theme's own files with its own fonts, at the player's 480&times;800. Boxes or gaps mean the font lacks those characters.</p>
+  </div>
+  <noscript><p>The theme builder needs JavaScript: it converts the fonts and builds the zip in your browser.</p></noscript>
+</div>
+<script type="module" src="{{ $js.RelPermalink }}"></script>

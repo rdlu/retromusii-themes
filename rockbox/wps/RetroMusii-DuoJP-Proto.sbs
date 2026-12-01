@@ -14,7 +14,7 @@
 
 # Preload Font
 %Fl(2,14-DuoJP.fnt)
-%Fl(3,31-DuoJP.fnt)
+%Fl(3,33-DuoJP.fnt)
 %Fl(4,16-DuoJP.fnt)
 %Fl(5,26-DuoJP.fnt)
 
@@ -60,7 +60,7 @@
 #%ar%bl%%
 
 #__Now Playing
-%Vl(info,60,758,380,33,3)
+%Vl(info,60,757,380,35,3)
 %?if(%mp, >, 1)<%ac%s%it - %ia - %id %(%ss(0,4, %iy)%)|>
 
 # Playback Icons

@@ -1,11 +1,72 @@
 # Rockbox themes
 
-Custom Rockbox themes for the HiBy R1 (480x800).
+Custom Rockbox themes for the HiBy R1 (480x800), and a site that builds
+your own variation of them in the browser.
+
+- [Install](#install): put a theme on the player
+- [Which Rockbox build](#which-rockbox-build): the R1 Bluetooth fork, or
+  upstream Rockbox
+- [Rockbox settings](#rockbox-settings): what to check on the player
+- [Themes](#themes): the font sets, with screenshots
+- [Theme builder and site](#theme-builder-and-site): choose fonts, size
+  and colour; the documentation as a website
+- [Fonts](#fonts): sources and licences
+- [Tasks](#tasks): working on the themes
+
+## Install
 
 `rockbox/` mirrors the player's `/.rockbox` folder, so installing a theme
 is copying it on top: `mise run deploy:adb` over adb, or
 `mise run deploy:sd` to the mounted SD card. Then pick the theme under
 Settings → Theme Settings → Browse Theme Files.
+
+Without the repository: build a zip with the [theme
+builder](#theme-builder-and-site), extract it into the top folder of the
+SD card so its `.rockbox` folder merges with the card's (the folder is
+hidden by default in file managers), and pick the theme the same way. The
+zip has these steps in its README.
+
+## Which Rockbox build
+
+The themes in `rockbox/` are for the
+[R1 Bluetooth fork](https://github.com/rdlu/rockbox-hiby-r1) of Rockbox,
+in a build that has the visualizer. Their play screen has one skin tag
+that only that build knows: `%vz`, the visualizer over the album art.
+Rockbox refuses a whole skin over an unknown tag, so on upstream Rockbox
+(or an older fork build) these themes set their fonts, colours and menus,
+but the play screen is Rockbox's built-in one.
+
+For upstream Rockbox, build the theme with the [theme
+builder](#theme-builder-and-site): its "Rockbox build" choice defaults to
+a theme without that tag, which works on both. Such a theme keeps the
+peak meters and seek buttons at the bottom of the play screen, which the
+themes here leave to the visualizer: they are in
+`tools/upstream-controls.wps`, and the builder puts them back.
+
+## Rockbox settings
+
+A theme's `.cfg` sets the font, skins, colours, icons and bars when you
+pick it. These settings are the user's, and worth checking once:
+
+| Setting | Value | Where |
+|---|---|---|
+| Touchscreen Mode | Absolute Point | Settings → General Settings → Display → Touchscreen Settings |
+| Show Icons | Yes | Settings → Theme Settings |
+| Time Format | 12 or 24 hours | System → Time & Date |
+| Glyphs To Cache | 1000 or more for Japanese | Settings → General Settings → System → Limits |
+
+The play screen's touch areas (volume, track info on
+the title, the playlist on the album art) only answer in Absolute Point
+mode, the R1's default. The clocks follow Time Format. Glyphs To Cache
+matters with the fonts that cover kana and kanji: at the default of 250,
+lists of Japanese titles stutter while Rockbox reads glyphs from the card.
+
+The play screen has the album art across the whole width, the artist,
+title and album under it, a row with the codec and bitrate, the genre and
+the playlist's name, and volume and progress at the bottom. While the keys
+are locked, a LOCKED badge takes the top-bar clock's place. The R1's
+keys have no Key Lock among them; bind one for the play screen with the
+Keyremap plugin.
 
 ## Themes
 
@@ -32,30 +93,30 @@ build uses for its Bluetooth menu.
 
 | Theme | Track title | Artist, album | Menus | Top bar | Accent |
 |---|---|---|---|---|---|
-| RetroMusii-ModernB | PICO-8 30 | Cozette 26 | Cozette 39 | Spleen 24 | white |
-| RetroMusii-ModernA | Tiny5 28 | Departure Mono 22 | Departure Mono 33 | Departure Mono 22 | Indigo 200 `9FA8DA` |
-| RetroMusii-DOS | IBM BIOS 32 | IBM VGA 26 | IBM VGA 39 | IBM BIOS 16 | Amber 300 `FFD54F` |
-| RetroMusii-Unix | misc-fixed 5x8 at 32 | misc-fixed 6x13B at 26 | 6x13B at 39 | 6x13B at 26 | Light Green 300 `AED581` |
-| RetroMusii-Commodore | Arcade 32 | BESCII 24 | BESCII 32 | BESCII 16 | Indigo A100 `8C9EFF` |
-| RetroMusii-Arcade | Arcade 32 | PICO-8 24 | Arcade 32 | Arcade 16 | Pink 200 `F48FB1` |
-| RetroMusii-Kana | Galmuri11 32 | Ark Pixel 10 at 28 | Ark Pixel 12 at 32 | Galmuri9 24 | Deep Purple 200 `B39DDB` |
-| RetroMusii-Fusion | Fusion Pixel 8 at 32 | Fusion Pixel 12 at 24 | Fusion Pixel 12 at 36 | Fusion Pixel 12 at 24 | Indigo 200 `9FA8DA` |
+| RetroMusii-ModernB | Tiny8 42 | Cozette 26 | Cozette 39 | Spleen 24 | white |
+| RetroMusii-ModernA | Tiny5 35 | Departure Mono 33 | Departure Mono 33 | Departure Mono 22 | Indigo 200 `9FA8DA` |
+| RetroMusii-DOS | IBM BIOS 40 | IBM VGA 26 | IBM VGA 39 | IBM BIOS 16 | Amber 300 `FFD54F` |
+| RetroMusii-Unix | misc-fixed 5x8 at 40 | misc-fixed 6x13B at 26 | 6x13B at 39 | 6x13B at 26 | Light Green 300 `AED581` |
+| RetroMusii-Commodore | Arcade 40 | BESCII 24 | BESCII 32 | BESCII 16 | Indigo A100 `8C9EFF` |
+| RetroMusii-Arcade | Arcade 40 | Tiny8 30 | Arcade 32 | Arcade 16 | Pink 200 `F48FB1` |
+| RetroMusii-Kana | Galmuri11 48 | Ark Pixel 10 at 28 | Ark Pixel 12 at 32 | Galmuri9 24 | Deep Purple 200 `B39DDB` |
+| RetroMusii-Fusion | Fusion Pixel 8 at 40 | Fusion Pixel 12 at 36 | Fusion Pixel 12 at 36 | Fusion Pixel 12 at 24 | Indigo 200 `9FA8DA` |
 
 The accents are Material 200/300 tones, which keep their contrast on the
 black background. They colour the track title, the progress and volume
-bars, the peak meters, the LOCKED badge, the lock-screen clock and the
+bars, the visualizer, the LOCKED badge and the
 menu selection bar. The 1-bit images take the colour of their viewport.
 
 RetroMusii-ModernB is written by hand; the other variants are generated
-from it by `tools/variants.py` (`mise run variants`), which holds each
-variant's fonts and accent and works out the layout from the font sizes.
-Change a variant there, not in its generated files. Most of these fonts
+from it by `tools/variants.py` (`mise run variants`), which works out the
+layout from the font sizes. Each variant's fonts and accent are in
+`tools/variants.json`: change a variant there, not in its generated files. Most of these fonts
 cover ASCII only (Cozette, Spleen and misc-fixed go further), so accented
 or Japanese titles show placeholder boxes in them. RetroMusii-Fusion and
 RetroMusii-Kana are the ones for those: Fusion Pixel, Galmuri and Ark Pixel
 cover Latin with accents, kana and kanji (Fusion Pixel 12: about 19,500;
 Ark Pixel 12: about 18,700; Galmuri: about 6,400). Fusion's chunky 8 px
-title is the closest to RetroMusii-ModernB's PICO-8 one.
+title is the closest to RetroMusii-ModernB's Tiny8 one.
 
 #### Smooth fonts with Japanese
 
@@ -66,11 +127,11 @@ same font as the rest.
 
 | Theme | Track title | Artist, album | Menus | Top bar | Accent |
 |---|---|---|---|---|---|
-| RetroMusii-MonaJP | MonaJP Krypton Bold 40 | MonaJP Krypton 30 | MonaJP Krypton 40 | MonaJP Krypton 26 | Cyan 200 `80DEEA` |
-| RetroMusii-MonaJP-Radon | MonaJP Radon Bold 40 | MonaJP Krypton 30 | MonaJP Krypton 40 | MonaJP Krypton 26 | Cyan 200 `80DEEA` |
-| RetroMusii-ProtoJP | ProtoJP Bold 46 | ProtoJP 30 | ProtoJP 40 | ProtoJP 26 | Teal 200 `80CBC4` |
-| RetroMusii-DuoJP | DuoJP Bold 40 | DuoJP 30 | DuoJP 40 | DuoJP 26 | Indigo 200 `9FA8DA` |
-| RetroMusii-DuoJP-Proto | ProtoJP Bold 46 | DuoJP 30 | DuoJP 40 | DuoJP 26 | Indigo 200 `9FA8DA` |
+| RetroMusii-MonaJP | MonaJP Krypton Bold 52 | MonaJP Krypton 34 | MonaJP Krypton 40 | MonaJP Krypton 26 | Cyan 200 `80DEEA` |
+| RetroMusii-MonaJP-Radon | MonaJP Radon Bold 52 | MonaJP Krypton 34 | MonaJP Krypton 40 | MonaJP Krypton 26 | Cyan 200 `80DEEA` |
+| RetroMusii-ProtoJP | ProtoJP Bold 56 | ProtoJP 34 | ProtoJP 40 | ProtoJP 26 | Teal 200 `80CBC4` |
+| RetroMusii-DuoJP | DuoJP Bold 46 | DuoJP 34 | DuoJP 40 | DuoJP 26 | Indigo 200 `9FA8DA` |
+| RetroMusii-DuoJP-Proto | ProtoJP Bold 56 | DuoJP 34 | DuoJP 40 | DuoJP 26 | Indigo 200 `9FA8DA` |
 
 The sizes are line heights in pixels: `tools/variants.py` picks the
 `convttf` pixel size whose line height comes closest, since fonts differ a
@@ -90,6 +151,9 @@ the Rockbox checkout (`make convttf` in `tools/`).
 
 `docs/screenshots/` has each theme's play screen and main menu, taken on
 the R1 with `mise run screenshots`. Refresh them after changing a theme.
+The sets without Japanese show tracks by Rameses B, the ones with it a
+Japanese title by DE DE MOUSE; `tools/screenshots.sh` takes a track per
+theme (`<theme>=<path on the card>`).
 
 | | Play screen | Menu |
 |---|---|---|
@@ -108,6 +172,38 @@ the R1 with `mise run screenshots`. Refresh them after changing a theme.
 | RetroMusii-DuoJP-Proto | ![](docs/screenshots/RetroMusii-DuoJP-Proto-wps.png) | ![](docs/screenshots/RetroMusii-DuoJP-Proto-menu.png) |
 | OneBitMono | ![](docs/screenshots/OneBitMono-wps.png) | ![](docs/screenshots/OneBitMono-menu.png) |
 
+## Theme builder and site
+
+`site/` is a Hugo site (with the Hextra theme): the documentation, and a
+theme builder that runs in the browser. The builder offers the font sets
+above in three sizes (small, comfortable, extra; comfortable is the size
+in this repository) and any accent colour, for upstream Rockbox or the
+fork, shows a preview, and makes a zip to extract onto the SD card.
+
+Everything is built on the visitor's machine; the site only serves files.
+- Pixel fonts are converted in JavaScript: a port of Rockbox's `convbdf`,
+  tested byte for byte against the fonts in `rockbox/fonts/`.
+- Smooth fonts are converted by `tools/ttf2fnt`, a Rust port of Rockbox's
+  `convttf` compiled to WebAssembly. Its line heights are `convttf`'s; it
+  draws glyphs unhinted, so its fonts are slightly softer than the ones
+  here and not bit-identical.
+- The skins are generated by `site/assets/js/lib/theme.js`, the same
+  algorithm as `tools/variants.py`, tested against the generated themes in
+  `rockbox/`. A layout change goes in both.
+- The preview is a small skin renderer that draws the generated `.wps`
+  and `.sbs` with the generated glyphs.
+
+```sh
+mise run site:serve    # http://localhost:1313/
+mise run site:test     # the builder's tests
+mise run site:build    # static site in site/public/
+```
+
+These need Hugo, Node.js and Rust with the `wasm32-unknown-unknown`
+target, and gather the builder's downloads into `site/static/builder/`
+first (`mise run site:assets`; not committed). The site's "Working on the
+themes" page (`site/content/docs/develop.md`) has the details.
+
 ## Fonts
 
 `fonts-src/` holds the font sources (BDF, and TTF/OTF for the smooth
@@ -115,7 +211,9 @@ fonts), each with its licence:
 - [Cozette](https://github.com/the-moonwitch/Cozette) 1.30.0 by Ines (MIT)
 - [Spleen](https://github.com/fcambus/spleen) 2.2.0 by Frederic Cambus
   (BSD 2-Clause)
-- PICO-8 font by Lexaloffle Games (CC0), as converted by picopadii
+- Tiny8: the 3x5 font Lexaloffle Games released as CC0, as converted by
+  picopadii. It goes by Tiny8 here; its source and licence statement are
+  in `fonts-src/tiny8/LICENSE`
 - BmPlus IBM VGA 8x14 and IBM BIOS 8x8, from VileR's Ultimate Oldschool
   PC Font Pack (CC BY-SA 4.0): the RetroMusii-DOS skins and fonts that use
   them are adaptations under the same licence
@@ -156,8 +254,8 @@ The BDF files of the picopadii fonts come from picopadii's
 `mise run fonts` regenerates the `.fnt` files with Rockbox's `convbdf`
 (from a built checkout at `../rockbox`, or set `RB_TOOLS`).
 `tools/bdfscale.py` makes the exact scaled sizes (`mise run variants`
-builds the variants' own). The 5x
-PICO-8 is 20 px wide and monospaced, which older `convbdf` builds garble;
+builds the variants' own). The 7x
+Tiny8 is 28 px wide and monospaced, which older `convbdf` builds garble;
 use one with the glyph-offset fix (rockbox-hiby-r1, `r1-bt`).
 
 ## Tasks

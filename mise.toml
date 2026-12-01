@@ -81,3 +81,26 @@ run = '''
 mkdir -p shots
 tools/r1-shot.sh "shots/$(date +%Y%m%d-%H%M%S).png"
 '''
+
+[tasks."site:assets"]
+description = "Gather what the site's theme builder downloads into site/static/builder/ (fonts, skin, wasm, samples)"
+run = '''
+set -e
+python3 -I tools/site-assets.py
+node site/scripts/thumbs.mjs
+'''
+
+[tasks."site:test"]
+description = "Test the builder: JS fonts against convbdf's, JS themes against variants.py's, whole packages"
+depends = ["site:assets"]
+run = "node --test site/test/"
+
+[tasks."site:serve"]
+description = "Serve the site (docs and theme builder) at http://localhost:1313/"
+depends = ["site:assets"]
+run = "hugo server -s site"
+
+[tasks."site:build"]
+description = "Build the site into site/public/"
+depends = ["site:assets"]
+run = "hugo -s site --minify --gc --cleanDestinationDir"

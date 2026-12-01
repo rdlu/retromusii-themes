@@ -15,6 +15,7 @@ images in rockbox/wps/<name>/ (copied from RetroMusii-ModernB), and the scaled
 fonts in rockbox/fonts/. Needs Rockbox's convbdf (RB_TOOLS, as in
 build-fonts.sh).
 """
+import json
 import os
 import shutil
 import subprocess
@@ -31,141 +32,16 @@ CONVTTF = os.path.join(RB_TOOLS, 'convttf')
 CACHE = os.path.join(ROOT, '.fontcache')
 TEMPLATE = 'RetroMusii-ModernB'
 
-# label, source BDF (in fonts-src/), and the licence line for the headers
-FONTS = {
-    'IBMVGA':   ('oldschool/ibm-vga-8x14.bdf', 'BmPlus IBM VGA 8x14 (CC BY-SA 4.0, VileR)'),
-    'IBMBIOS':  ('oldschool/ibm-bios-8x8.bdf', 'BmPlus IBM BIOS 8x8 (CC BY-SA 4.0, VileR)'),
-    'Fixed6x13B': ('misc-fixed/misc-fixed-6x13B.bdf', 'misc-fixed 6x13B (public domain)'),
-    'Fixed5x8': ('misc-fixed/misc-fixed-5x8.bdf', 'misc-fixed 5x8 (public domain)'),
-    'Departure': ('departure-mono/departure-mono-11.bdf', 'Departure Mono (OFL 1.1, Helena Zhang)'),
-    'Tiny5':    ('tiny5/tiny5.bdf', 'Tiny5 (OFL 1.1, the Tiny5 Project Authors)'),
-    'BESCII':   ('bescii/bescii-mono.bdf', 'BESCII Mono (CC0, Damian Vila)'),
-    'Arcade':   ('arcade/arcade.bdf', 'Arcade, from Press Start 2P (OFL 1.1, CodeMan38)'),
-    'Pico8':    ('pico8/pico8.bdf', 'PICO-8 font (CC0, Lexaloffle Games)'),
-    'Ark10':    ('ark-pixel/ark-pixel-10px-proportional-ja.bdf', 'Ark Pixel 10px (OFL 1.1, TakWolf)'),
-    'Ark12':    ('ark-pixel/ark-pixel-12px-proportional-ja.bdf', 'Ark Pixel 12px (OFL 1.1, TakWolf)'),
-    'Galmuri7': ('galmuri/Galmuri7.bdf', 'Galmuri7 (OFL 1.1, Lee Minseo)'),
-    'Galmuri9': ('galmuri/Galmuri9.bdf', 'Galmuri9 (OFL 1.1, Lee Minseo)'),
-    'Galmuri11': ('galmuri/Galmuri11.bdf', 'Galmuri11 (OFL 1.1, Lee Minseo)'),
-    'Fusion8':  ('fusion-pixel/fusion-pixel-8px-monospaced-ja.bdf', 'Fusion Pixel 8px (OFL 1.1, TakWolf)'),
-    'Fusion12': ('fusion-pixel/fusion-pixel-12px-monospaced-ja.bdf', 'Fusion Pixel 12px (OFL 1.1, TakWolf)'),
-    # Moralerspace HW (Monaspace + IBM Plex Sans JP). "Moralerspace" is a
-    # Reserved Font Name and the .fnt conversion is a Modified Version, so
-    # the converted fonts are called MonaJP.
-    'MonaJPKrypton':  ('moralerspace/MoralerspaceKryptonHW-Regular.ttf', 'MonaJP Krypton, from Moralerspace HW (OFL 1.1, Yuko Otawara)'),
-    'MonaJPKryptonB': ('moralerspace/MoralerspaceKryptonHW-Bold.ttf', 'MonaJP Krypton Bold, from Moralerspace HW (OFL 1.1, Yuko Otawara)'),
-    # Latin fonts with IBM Plex Sans JP's kana and kanji merged in by
-    # tools/mergejp.py: (latin, japanese) sources. "iA Writer" and "Plex" are
-    # Reserved Font Names, hence ProtoJP and DuoJP.
-    'ProtoJP':   (('0xproto/0xProto-Regular.ttf', 'plex-sans-jp/IBMPlexSansJP-Regular.otf'),
-                  'ProtoJP: 0xProto (OFL 1.1, 0xType) + IBM Plex Sans JP (OFL 1.1, IBM)'),
-    'ProtoJPB':  (('0xproto/0xProto-Bold.ttf', 'plex-sans-jp/IBMPlexSansJP-Bold.otf'),
-                  'ProtoJP Bold: 0xProto (OFL 1.1, 0xType) + IBM Plex Sans JP (OFL 1.1, IBM)'),
-    'DuoJP':     (('ia-writer-duo/iAWriterDuoS-Regular.ttf', 'plex-sans-jp/IBMPlexSansJP-Regular.otf'),
-                  'DuoJP: iA Writer Duo (OFL 1.1, iA) + IBM Plex Sans JP (OFL 1.1, IBM)'),
-    'DuoJPB':    (('ia-writer-duo/iAWriterDuoS-Bold.ttf', 'plex-sans-jp/IBMPlexSansJP-Bold.otf'),
-                  'DuoJP Bold: iA Writer Duo (OFL 1.1, iA) + IBM Plex Sans JP (OFL 1.1, IBM)'),
-    'MonaJPRadonB':   ('moralerspace/MoralerspaceRadonHW-Bold.ttf', 'MonaJP Radon Bold, from Moralerspace HW (OFL 1.1, Yuko Otawara)'),
-}
+# The fonts and variants are in tools/variants.json, which the site's theme
+# builder reads too (its header describes the format).
+with open(os.path.join(ROOT, 'tools', 'variants.json'), encoding='utf-8') as _f:
+    _DATA = json.load(_f)
+# label -> {src | merge, credit, file}
+FONTS = _DATA['fonts']
+# name -> accent, description and font roles; without the hand-written template
+VARIANTS = {k: v for k, v in _DATA['variants'].items() if not v.get('template')}
 # fonts to embolden with bdfscale --bold (none at the moment)
 BOLD = set()
-
-# Font roles (WPS slot): title (2), body: artist and album (3), top bar (4),
-# label: the lock screen's Battery (5), big: the lock-screen clock and
-# battery (6), small: badges, times, volume (7), date: the lock screen's (8),
-# menu: the theme font.
-VARIANTS = {
-    'RetroMusii-DOS': {
-        'desc': "picopadii's DOS fonts, amber",
-        'accent': 'FFD54F',  # Material Amber 300
-        'title': ('IBMBIOS', 4), 'body': ('IBMVGA', 2), 'bar': ('IBMBIOS', 2),
-        'label': ('IBMBIOS', 1), 'big': ('IBMVGA', 3), 'small': ('IBMBIOS', 1),
-        'date': ('IBMVGA', 1), 'menu': ('IBMVGA', 3),
-    },
-    'RetroMusii-Unix': {
-        'desc': "picopadii's Unix fonts, terminal green",
-        'accent': 'AED581',  # Material Light Green 300
-        'title': ('Fixed5x8', 4), 'body': ('Fixed6x13B', 2), 'bar': ('Fixed6x13B', 2),
-        'label': ('Fixed5x8', 1), 'big': ('Fixed6x13B', 3), 'small': ('Fixed6x13B', 1),
-        'date': ('Fixed6x13B', 1), 'menu': ('Fixed6x13B', 3),
-    },
-    'RetroMusii-ModernA': {
-        'desc': "picopadii's Modern A fonts, indigo",
-        'accent': '9FA8DA',  # Material Indigo 200
-        'title': ('Tiny5', 4), 'body': ('Departure', 2), 'bar': ('Departure', 2),
-        'label': ('Tiny5', 1), 'big': ('Departure', 3), 'small': ('Tiny5', 2),
-        'date': ('Departure', 1), 'menu': ('Departure', 3),
-    },
-    'RetroMusii-Commodore': {
-        'desc': "picopadii's Commodore font, C64 blue",
-        'accent': '8C9EFF',  # Material Indigo A100
-        'title': ('Arcade', 4), 'body': ('BESCII', 3), 'bar': ('BESCII', 2),
-        'label': ('BESCII', 1), 'big': ('BESCII', 4), 'small': ('BESCII', 1),
-        'date': ('BESCII', 2), 'menu': ('BESCII', 4),
-    },
-    # Latin with accents, kana and kanji: Galmuri for the playful title,
-    # Ark Pixel for the rest
-    'RetroMusii-Kana': {
-        'desc': 'Galmuri and Ark Pixel (Latin, kana, kanji), deep purple',
-        'accent': 'B39DDB',  # Material Deep Purple 200
-        'title': ('Galmuri11', 2), 'body': ('Ark10', 2), 'bar': ('Galmuri9', 2),
-        'label': ('Galmuri7', 1), 'big': ('Galmuri11', 2), 'small': ('Galmuri9', 1),
-        'date': ('Ark10', 1), 'menu': ('Ark12', 2),
-    },
-    # Fusion Pixel: the 8 px monospaced at 4x is the closest to PICO-8
-    'RetroMusii-Fusion': {
-        'desc': 'Fusion Pixel (Latin, kana, kanji), indigo',
-        'accent': '9FA8DA',  # Material Indigo 200
-        'title': ('Fusion8', 4), 'body': ('Fusion12', 2), 'bar': ('Fusion12', 2),
-        'label': ('Fusion8', 1), 'big': ('Fusion8', 4), 'small': ('Fusion12', 1),
-        'date': ('Fusion12', 1), 'menu': ('Fusion12', 3),
-    },
-    # Smooth (anti-aliased) fonts from TTF: sizes are in pixels, not scales
-    'RetroMusii-MonaJP': {
-        'desc': 'MonaJP Krypton, from Moralerspace (Monaspace + IBM Plex Sans JP), cyan',
-        'accent': '80DEEA',  # Material Cyan 200
-        'title': ('MonaJPKryptonB', 40), 'body': ('MonaJPKrypton', 30), 'bar': ('MonaJPKrypton', 26),
-        'label': ('MonaJPKrypton', 14), 'big': ('MonaJPKryptonB', 40), 'small': ('MonaJPKrypton', 16),
-        'date': ('MonaJPKrypton', 20), 'menu': ('MonaJPKrypton', 40),
-    },
-    # the same with Radon (Monaspace's handwriting face) for the track title
-    'RetroMusii-MonaJP-Radon': {
-        'desc': 'MonaJP Krypton with a Radon title, from Moralerspace (Monaspace + IBM Plex Sans JP), cyan',
-        'accent': '80DEEA',  # Material Cyan 200
-        'title': ('MonaJPRadonB', 40), 'body': ('MonaJPKrypton', 30), 'bar': ('MonaJPKrypton', 26),
-        'label': ('MonaJPKrypton', 14), 'big': ('MonaJPKryptonB', 40), 'small': ('MonaJPKrypton', 16),
-        'date': ('MonaJPKrypton', 20), 'menu': ('MonaJPKrypton', 40),
-    },
-    # 0xProto and iA Writer Duo with Japanese (see ProtoJP / DuoJP above)
-    'RetroMusii-ProtoJP': {
-        'desc': 'ProtoJP (0xProto + IBM Plex Sans JP), teal',
-        'accent': '80CBC4',  # Material Teal 200
-        'title': ('ProtoJPB', 46), 'body': ('ProtoJP', 30), 'bar': ('ProtoJP', 26),
-        'label': ('ProtoJP', 14), 'big': ('ProtoJPB', 40), 'small': ('ProtoJP', 16),
-        'date': ('ProtoJP', 20), 'menu': ('ProtoJP', 40),
-    },
-    'RetroMusii-DuoJP': {
-        'desc': 'DuoJP (iA Writer Duo + IBM Plex Sans JP), indigo',
-        'accent': '9FA8DA',  # Material Indigo 200
-        'title': ('DuoJPB', 40), 'body': ('DuoJP', 30), 'bar': ('DuoJP', 26),
-        'label': ('DuoJP', 14), 'big': ('DuoJPB', 40), 'small': ('DuoJP', 16),
-        'date': ('DuoJP', 20), 'menu': ('DuoJP', 40),
-    },
-    'RetroMusii-DuoJP-Proto': {
-        'desc': 'DuoJP with a ProtoJP Bold title, indigo',
-        'accent': '9FA8DA',  # Material Indigo 200
-        'title': ('ProtoJPB', 46), 'body': ('DuoJP', 30), 'bar': ('DuoJP', 26),
-        'label': ('DuoJP', 14), 'big': ('ProtoJPB', 40), 'small': ('DuoJP', 16),
-        'date': ('DuoJP', 20), 'menu': ('DuoJP', 40),
-    },
-    'RetroMusii-Arcade': {
-        'desc': "picopadii's Arcade fonts, pink",
-        'accent': 'F48FB1',  # Material Pink 200
-        'title': ('Arcade', 4), 'body': ('Pico8', 4), 'bar': ('Arcade', 2),
-        'label': ('Pico8', 1), 'big': ('Arcade', 4), 'small': ('Pico8', 2),
-        'date': ('Pico8', 3), 'menu': ('Arcade', 4),
-    },
-}
 
 
 def bdf_metrics(path):
@@ -209,11 +85,11 @@ class Font:
     """A font role: a BDF scaled by n, or a TTF/OTF rendered at n px."""
     def __init__(self, label, n):
         self.label, self.n = label, n
-        spec = FONTS[label][0]
-        if isinstance(spec, tuple):   # (latin, japanese): merge first
-            self.src = self.merge_jp(label, *[os.path.join(SRC, p) for p in spec])
+        spec = FONTS[label]
+        if 'merge' in spec:   # [latin, japanese]: merge first
+            self.src = self.merge_jp(label, *[os.path.join(SRC, p) for p in spec['merge']])
         else:
-            self.src = os.path.join(SRC, spec)
+            self.src = os.path.join(SRC, spec['src'])
         self.bold = label in BOLD
         self.ttf = self.src.lower().endswith(('.ttf', '.otf'))
         if self.ttf:
@@ -222,7 +98,7 @@ class Font:
         else:
             h, w = bdf_metrics(self.src)
             self.h, self.cw = h * n, (w + self.bold) * n
-        self.file = '%02d-%s.fnt' % (self.h, label)
+        self.file = '%02d-%s.fnt' % (self.h, spec.get('file', label))
 
     @staticmethod
     def merge_jp(label, latin, jp):
@@ -312,13 +188,15 @@ def topbar(f):
 def make(name, v, tmp):
     acc = v['accent']
     roles = {r: Font(*v[r]) for r in ('title', 'body', 'bar', 'label', 'big', 'small', 'date', 'menu')}
-    T, B, S = roles['title'], roles['body'], roles['small']
+    T, B, S, D = roles['title'], roles['body'], roles['small'], roles['date']
     if T.h <= B.h or T.label == B.label:
         raise SystemExit('%s: the title must be larger than the artist/album text, '
                          'in another font' % name)
+    # the fork's play screen has no big clock: its font isn't needed
+    roles.pop('big')
     for f in {f.file: f for f in roles.values()}.values():
         f.build(tmp)
-    used = sorted({FONTS[f.label][1] for f in roles.values()})
+    used = sorted({FONTS[f.label]['credit'] for f in roles.values()})
     head = ('# {n}: OneBitMono with {d} (generated by tools/variants.py).\n# Fonts: {f}.\n'
             .format(n=name, d=v['desc'], f='; '.join(used)))
 
@@ -326,19 +204,28 @@ def make(name, v, tmp):
     wps = open(os.path.join(RB, 'wps', TEMPLATE + '.wps'), encoding='utf-8').read()
     old_head = wps[:wps.index('# Theme by:')]
     y, vh, clock_x, clock_w, badge_w, track, shuf, rep, mode, clock, badge = topbar(roles['bar'])
-    # metadata rows: artist, title, album between y=546 and the volume row
-    rows_h = 2 * B.h + T.h
-    gap = max(0, min(8, (100 - rows_h) // 2))
-    y_art = 546
+    # rows: artist, title, album, and the badges with genre and playlist,
+    # between the album art (480 px wide from y=48, so down to 528) and the
+    # volume row at 740; the space left is shared evenly by the five gaps
+    # around them
+    bh = max(15, S.h + 3)          # the codec and bitrate badges
+    ih = max(bh, D.h + 2)          # their row
+    rows_h = 2 * B.h + T.h + ih
+    # rows too tall to leave 6 px gaps take the room from the album art
+    over = max(0, rows_h + 5 * 6 - 212)
+    art = max(240, 480 - over)
+    gap = (212 + 480 - art - rows_h) // 5
+    y_art = 48 + art + gap         # the artist row
     y_tit = y_art + B.h + gap
     y_alb = y_tit + T.h + gap
+    y_inf = y_alb + B.h + gap
     sh = max(12, S.h)
     pairs = [
         (old_head, head),
-        ('%Fl(2,30-Pico8.fnt)\n%Fl(3,26-Cozette.fnt)\n%Fl(4,24-Spleen.fnt)\n%Fl(5,08-Spleen.fnt)\n'
-         '%Fl(6,32-Spleen.fnt)\n%Fl(7,12-Spleen.fnt)\n%Fl(8,13-Cozette.fnt)',
+        ('%Fl(2,42-Tiny8.fnt)\n%Fl(3,26-Cozette.fnt)\n%Fl(4,24-Spleen.fnt)\n%Fl(5,08-Spleen.fnt)\n'
+         '%Fl(7,12-Spleen.fnt)\n%Fl(8,13-Cozette.fnt)',
          '\n'.join('%%Fl(%d,%s)' % (i, roles[r].file) for i, r in
-                   ((2, 'title'), (3, 'body'), (4, 'bar'), (5, 'label'), (6, 'big'), (7, 'small'), (8, 'date')))),
+                   ((2, 'title'), (3, 'body'), (4, 'bar'), (5, 'label'), (7, 'small'), (8, 'date')))),
         ('%Vl(metadata,24,22,25,13,-)', '%%Vl(metadata,24,%d,25,13,-)' % (y + vh // 2 - 6)),
         ('%Vl(metadata,56,16,120,26,4)\n%al%pp %Sx(of) %pe', track),
         ('%Vl(controls,-114,16,64,26,4)', clock),
@@ -347,22 +234,24 @@ def make(name, v, tmp):
         ('%Vl(metadata,308,16,52,26,4)\n%ar%?mm<|ALL|ONE|SHUF|A-B>', mode or '# (repeat mode is in the label above)'),
         ('%Vl(metadata,437,23,23,10,-)', '%%Vl(metadata,437,%d,23,10,-)' % (y + vh // 2 - 5)),
         ('%Vl(lockscreen,-128,15,80,28,4)\n%acLOCKED%Vs(invert)', badge + '\n%%Vf(%s)\n%%acLOCKED%%Vs(invert)' % acc),
-        ('%Vl(metadata,20,546,330,30,3)', '%%Vl(metadata,20,%d,350,%d,3)' % (y_art, B.h + 2)),
-        ('%Vl(metadata,375,549,40,15,7)', '%%Vl(metadata,375,%d,40,%d,7)' % (y_art + 3, max(15, S.h + 3))),
-        ('%Vl(metadata,420,549,40,15,7)', '%%Vl(metadata,420,%d,40,%d,7)' % (y_art + 3, max(15, S.h + 3))),
-        ('%Vl(metadata,20,580,440,30,2)\n%al%s%it\n%T(0,0,420,30,trackinfo)',
+        ('%Vl(metadata,20,548,440,30,3)', '%%Vl(metadata,20,%d,440,%d,3)' % (y_art, B.h + 2)),
+        ('%Vl(metadata,20,702,40,15,7)', '%%Vl(metadata,20,%d,40,%d,7)' % (y_inf + (ih - bh) // 2, bh)),
+        ('%Vl(metadata,66,702,40,15,7)', '%%Vl(metadata,66,%d,40,%d,7)' % (y_inf + (ih - bh) // 2, bh)),
+        ('%Vl(metadata,114,702,346,15,8)', '%%Vl(metadata,114,%d,346,%d,8)' % (y_inf + (ih - D.h - 2) // 2, D.h + 2)),
+        ('%Vl(metadata,20,594,440,44,2)\n%al%s%it\n%T(0,0,420,42,trackinfo)',
          '%%Vl(metadata,20,%d,440,%d,2)\n%%Vf(%s)\n%%al%%s%%it\n%%T(0,0,420,%d,trackinfo)' % (y_tit, T.h + 2, acc, T.h)),
-        ('%Vl(metadata,20,614,440,28,3)', '%%Vl(metadata,20,%d,440,%d,3)' % (y_alb, B.h + 2)),
-        ('%Vl(metadata,420,653,42,12,7)\n%ac%?if', '%%Vl(metadata,392,%d,70,%d,7)\n%%ar%%?if' % (659 - sh // 2, sh)),
+        ('%Vl(metadata,20,656,440,28,3)', '%%Vl(metadata,20,%d,440,%d,3)' % (y_alb, B.h + 2)),
+        ('%Vl(metadata,420,742,42,12,7)\n%ac%?if', '%%Vl(metadata,392,%d,70,%d,7)\n%%ar%%?if' % (748 - sh // 2, sh)),
         ('%T(0,0,40,12,volup)', '%%T(0,0,70,%d,volup)' % sh),
-        ('%Vl(metadata,28,653,35,12,7)', '%%Vl(metadata,20,%d,62,%d,7)' % (659 - sh // 2, sh)),
-        ('%Vl(metadata,90,658,300,1,-)', '%%Vl(metadata,90,658,300,1,-)\n%%Vf(%s)' % acc),
-        ('%Vl(metadata,18,685,35,15,7)', '%%Vl(metadata,14,%d,44,%d,7)' % (693 - sh // 2, max(15, sh))),
-        ('%Vl(metadata,426,685,35,15,7)\n%ac%pt', '%%Vl(metadata,422,%d,44,%d,7)\n%%ar%%pt' % (693 - sh // 2, max(15, sh))),
-        ('%Vl(metadata,60,688,360,11,-)', '%%Vl(metadata,60,688,360,11,-)\n%%Vf(%s)' % acc),
-        ('%Vl(controls,100,728,140,30,-)', '%%Vl(controls,100,728,140,30,-)\n%%Vf(%s)' % acc),
-        ('%Vl(controls,240,728,140,30,-)', '%%Vl(controls,240,728,140,30,-)\n%%Vf(%s)' % acc),
-        ('%Vl(lockscreen,20,740,200,50,6)', '%%Vl(lockscreen,20,740,240,50,6)\n%%Vf(%s)' % acc),
+        ('%Vl(metadata,28,742,35,12,7)', '%%Vl(metadata,20,%d,62,%d,7)' % (748 - sh // 2, sh)),
+        ('%Vl(metadata,90,747,300,1,-)', '%%Vl(metadata,90,747,300,1,-)\n%%Vf(%s)' % acc),
+        ('%Vl(metadata,18,771,35,15,7)', '%%Vl(metadata,14,%d,44,%d,7)' % (778 - sh // 2, max(15, sh))),
+        ('%Vl(metadata,426,771,35,15,7)\n%ac%pt', '%%Vl(metadata,422,%d,44,%d,7)\n%%ar%%pt' % (778 - sh // 2, max(15, sh))),
+        ('%Vl(metadata,60,773,360,11,-)', '%%Vl(metadata,60,773,360,11,-)\n%%Vf(%s)' % acc),
+        # the album art, and the visualizer (%vz) in the accent colour
+        ('%V(0,48,480,480,-)\n%Cl(0,0,480,480,c,c)',
+         '%%V(%d,48,%d,%d,-)\n%%Vf(%s)\n%%Cl(0,0,%d,%d,c,c)' % ((480 - art) // 2, art, art, acc, art, art)),
+        ('%T(0,0,480,480,playlist)', '%%T(0,0,%d,%d,playlist)' % (art, art)),
     ]
     wps = sub(wps, pairs, name + '.wps')
     open(os.path.join(RB, 'wps', name + '.wps'), 'w', encoding='utf-8').write(wps)
@@ -371,6 +260,7 @@ def make(name, v, tmp):
     sbs = open(os.path.join(RB, 'wps', TEMPLATE + '.sbs'), encoding='utf-8').read()
     title_w = clock_x - 8 - badge_w - 8 - 24
     np_h = B.h + 2
+    np_y = 774 - np_h // 2
     pairs = [
         (sbs[:sbs.index('# Theme by:')], head),
         ('%Fl(2,08-Spleen.fnt)\n%Fl(3,26-Cozette.fnt)\n%Fl(4,12-Spleen.fnt)\n%Fl(5,24-Spleen.fnt)',
@@ -379,8 +269,11 @@ def make(name, v, tmp):
         ('%V(260,16,80,26,5)\n%Vf(ffffff)', '%%V(%d,%d,%d,%d,5)\n%%Vf(%s)' % (clock_x - 8 - badge_w, y, badge_w, vh, acc)),
         ('%Vl(info,-114,16,64,26,5)', '%%Vl(info,%d,%d,%d,%d,5)' % (clock_x, y, clock_w, vh)),
         ('%Vl(info,437,23,23,10,-)', '%%Vl(info,437,%d,23,10,-)' % (y + vh // 2 - 5)),
-        ('%Vl(info,60,760,380,28,3)', '%%Vl(info,60,%d,380,%d,3)' % (774 - np_h // 2, np_h)),
+        ('%Vl(info,60,760,380,28,3)', '%%Vl(info,60,%d,380,%d,3)' % (np_y, np_h)),
     ]
+    # a tall now-playing line at the bottom takes its room from the menu
+    if np_y < 756:
+        pairs.append(('%Vi(menu,20,50,440,710,-)', '%%Vi(menu,20,50,440,%d,-)' % (np_y - 50)))
     sbs = sub(sbs, pairs, name + '.sbs')
     open(os.path.join(RB, 'wps', name + '.sbs'), 'w', encoding='utf-8').write(sbs)
 
@@ -412,7 +305,7 @@ def main(names):
                              % (tool, os.path.basename(tool)))
     with tempfile.TemporaryDirectory() as tmp:
         for name in names or VARIANTS:
-            make(name, VARIANTS[name], tmp)
+            make(name, {r: tuple(x) if isinstance(x, list) else x for r, x in VARIANTS[name].items()}, tmp)
 
 
 if __name__ == '__main__':

@@ -15,3 +15,11 @@ rockbox/fonts/12-Sazanami-Mincho.fnt
 *.gc
 .r1-apply/
 .fontcache/
+
+# The site: gathered builder assets (mise run site:assets) and build output
+site/static/builder/
+site/public/
+site/resources/
+site/.hugo_build.lock
+site/shots/
+tools/ttf2fnt/target/

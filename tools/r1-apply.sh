@@ -23,7 +23,11 @@ if [ -n "$(adb shell pidof rockbox.r1 </dev/null | tr -d '\r')" ]; then
     exit 1
 fi
 sleep 1
-adb shell "base64 $R/config.cfg" </dev/null | tr -d '\r' | base64 -d > "$work/config.cfg"
+# Rockbox writes its settings to config.cfg.new and renames that over
+# config.cfg at the next start, so a config.cfg.new on the card is the
+# newest: merge into it, and remove it so it can't replace the merge.
+adb shell "cd $R; if [ -f config.cfg.new ]; then base64 config.cfg.new; else base64 config.cfg; fi" </dev/null \
+    | tr -d '\r' | base64 -d > "$work/config.cfg"
 python3 -I - "$work/config.cfg" "$cfg" "$@" <<'EOF'
 import sys
 conf, theme, extra = sys.argv[1], sys.argv[2], sys.argv[3:]
@@ -45,6 +49,7 @@ out += ['%s: %s\n' % (k, v) for k, v in new.items() if k not in seen]
 open(conf, 'w', encoding='utf-8').write(''.join(out))
 EOF
 adb push "$work/config.cfg" "$R/config.cfg" </dev/null >/dev/null
+adb shell "rm -f $R/config.cfg.new" </dev/null
 adb shell "cd /; sync; start-stop-daemon -S -b -x /usr/bin/bootloader.rb" </dev/null
 want=$(grep '^wps:' "$cfg")
 got=$(adb shell "grep '^wps:' $R/config.cfg" </dev/null | tr -d '\r')

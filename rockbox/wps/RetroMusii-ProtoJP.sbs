@@ -14,7 +14,7 @@
 
 # Preload Font
 %Fl(2,14-ProtoJP.fnt)
-%Fl(3,29-ProtoJP.fnt)
+%Fl(3,33-ProtoJP.fnt)
 %Fl(4,17-ProtoJP.fnt)
 %Fl(5,25-ProtoJP.fnt)
 
@@ -60,7 +60,7 @@
 #%ar%bl%%
 
 #__Now Playing
-%Vl(info,60,759,380,31,3)
+%Vl(info,60,757,380,35,3)
 %?if(%mp, >, 1)<%ac%s%it - %ia - %id %(%ss(0,4, %iy)%)|>
 
 # Playback Icons

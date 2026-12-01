@@ -1,0 +1,110 @@
+{
+ "_": ["The RetroMusii fonts and variants, read by tools/variants.py and by the site's theme builder",
+       "(site/assets/js/lib/). Edit a variant here, then run `mise run variants` and `mise run site:test`.",
+       "",
+       "fonts: label -> src (a BDF or TTF/OTF in fonts-src/) or merge ([latin, japanese], joined by",
+       "tools/mergejp.py), the credit line for the generated headers, and optionally file (the name used",
+       "in rockbox/fonts/<height>-<file>.fnt, default: the label).",
+       "",
+       "variants: each font role is [font label, n]: n is a whole-number scale for a BDF, a line height",
+       "in pixels for a TTF/OTF. Roles: title (the track title), body (artist and album), bar (top bar),",
+       "label (the lock screen's Battery), big (lock-screen clock and battery), small (badges, times,",
+       "volume), date (the lock screen's), menu (the theme font). template: the hand-written skin the",
+       "others are generated from, which variants.py doesn't regenerate."],
+ "accents": [
+  {"name": "White", "hex": "FFFFFF"},
+  {"name": "Amber 300", "hex": "FFD54F"},
+  {"name": "Light Green 300", "hex": "AED581"},
+  {"name": "Teal 200", "hex": "80CBC4"},
+  {"name": "Cyan 200", "hex": "80DEEA"},
+  {"name": "Indigo 200", "hex": "9FA8DA"},
+  {"name": "Indigo A100", "hex": "8C9EFF"},
+  {"name": "Deep Purple 200", "hex": "B39DDB"},
+  {"name": "Pink 200", "hex": "F48FB1"}
+ ],
+ "fonts": {
+  "Cozette": {"src": "cozette/cozette.bdf", "credit": "Cozette (MIT, Ines)"},
+  "Spleen8": {"src": "spleen/spleen-5x8.bdf", "file": "Spleen", "credit": "Spleen (BSD-2-Clause, Frederic Cambus)"},
+  "Spleen12": {"src": "spleen/spleen-6x12.bdf", "file": "Spleen", "credit": "Spleen (BSD-2-Clause, Frederic Cambus)"},
+  "Spleen16": {"src": "spleen/spleen-8x16.bdf", "file": "Spleen", "credit": "Spleen (BSD-2-Clause, Frederic Cambus)"},
+  "Spleen24": {"src": "spleen/spleen-12x24.bdf", "file": "Spleen", "credit": "Spleen (BSD-2-Clause, Frederic Cambus)"},
+  "Spleen32": {"src": "spleen/spleen-16x32.bdf", "file": "Spleen", "credit": "Spleen (BSD-2-Clause, Frederic Cambus)"},
+  "IBMVGA": {"src": "oldschool/ibm-vga-8x14.bdf", "credit": "BmPlus IBM VGA 8x14 (CC BY-SA 4.0, VileR)"},
+  "IBMBIOS": {"src": "oldschool/ibm-bios-8x8.bdf", "credit": "BmPlus IBM BIOS 8x8 (CC BY-SA 4.0, VileR)"},
+  "Fixed6x13B": {"src": "misc-fixed/misc-fixed-6x13B.bdf", "credit": "misc-fixed 6x13B (public domain)"},
+  "Fixed5x8": {"src": "misc-fixed/misc-fixed-5x8.bdf", "credit": "misc-fixed 5x8 (public domain)"},
+  "Departure": {"src": "departure-mono/departure-mono-11.bdf", "credit": "Departure Mono (OFL 1.1, Helena Zhang)"},
+  "Tiny5": {"src": "tiny5/tiny5.bdf", "credit": "Tiny5 (OFL 1.1, the Tiny5 Project Authors)"},
+  "BESCII": {"src": "bescii/bescii-mono.bdf", "credit": "BESCII Mono (CC0, Damian Vila)"},
+  "Arcade": {"src": "arcade/arcade.bdf", "credit": "Arcade, from Press Start 2P (OFL 1.1, CodeMan38)"},
+  "Tiny8": {"src": "tiny8/tiny8.bdf", "credit": "Tiny8 (CC0, glyphs by Lexaloffle Games)"},
+  "Ark10": {"src": "ark-pixel/ark-pixel-10px-proportional-ja.bdf", "credit": "Ark Pixel 10px (OFL 1.1, TakWolf)"},
+  "Ark12": {"src": "ark-pixel/ark-pixel-12px-proportional-ja.bdf", "credit": "Ark Pixel 12px (OFL 1.1, TakWolf)"},
+  "Galmuri7": {"src": "galmuri/Galmuri7.bdf", "credit": "Galmuri7 (OFL 1.1, Lee Minseo)"},
+  "Galmuri9": {"src": "galmuri/Galmuri9.bdf", "credit": "Galmuri9 (OFL 1.1, Lee Minseo)"},
+  "Galmuri11": {"src": "galmuri/Galmuri11.bdf", "credit": "Galmuri11 (OFL 1.1, Lee Minseo)"},
+  "Fusion8": {"src": "fusion-pixel/fusion-pixel-8px-monospaced-ja.bdf", "credit": "Fusion Pixel 8px (OFL 1.1, TakWolf)"},
+  "Fusion12": {"src": "fusion-pixel/fusion-pixel-12px-monospaced-ja.bdf", "credit": "Fusion Pixel 12px (OFL 1.1, TakWolf)"},
+  "MonaJPKrypton": {"src": "moralerspace/MoralerspaceKryptonHW-Regular.ttf", "credit": "MonaJP Krypton, from Moralerspace HW (OFL 1.1, Yuko Otawara)"},
+  "MonaJPKryptonB": {"src": "moralerspace/MoralerspaceKryptonHW-Bold.ttf", "credit": "MonaJP Krypton Bold, from Moralerspace HW (OFL 1.1, Yuko Otawara)"},
+  "ProtoJP": {"merge": ["0xproto/0xProto-Regular.ttf", "plex-sans-jp/IBMPlexSansJP-Regular.otf"], "credit": "ProtoJP: 0xProto (OFL 1.1, 0xType) + IBM Plex Sans JP (OFL 1.1, IBM)"},
+  "ProtoJPB": {"merge": ["0xproto/0xProto-Bold.ttf", "plex-sans-jp/IBMPlexSansJP-Bold.otf"], "credit": "ProtoJP Bold: 0xProto (OFL 1.1, 0xType) + IBM Plex Sans JP (OFL 1.1, IBM)"},
+  "DuoJP": {"merge": ["ia-writer-duo/iAWriterDuoS-Regular.ttf", "plex-sans-jp/IBMPlexSansJP-Regular.otf"], "credit": "DuoJP: iA Writer Duo (OFL 1.1, iA) + IBM Plex Sans JP (OFL 1.1, IBM)"},
+  "DuoJPB": {"merge": ["ia-writer-duo/iAWriterDuoS-Bold.ttf", "plex-sans-jp/IBMPlexSansJP-Bold.otf"], "credit": "DuoJP Bold: iA Writer Duo (OFL 1.1, iA) + IBM Plex Sans JP (OFL 1.1, IBM)"},
+  "MonaJPRadonB": {"src": "moralerspace/MoralerspaceRadonHW-Bold.ttf", "credit": "MonaJP Radon Bold, from Moralerspace HW (OFL 1.1, Yuko Otawara)"}
+ },
+ "variants": {
+  "RetroMusii-ModernB": {
+   "name": "Modern B", "covers": "ASCII, some accents", "template": true, "desc": "picopadii's Modern B fonts", "accent": "FFFFFF",
+   "title": ["Tiny8", 7], "body": ["Cozette", 2], "bar": ["Spleen24", 1], "label": ["Spleen8", 1], "big": ["Spleen32", 1], "small": ["Spleen12", 1], "date": ["Cozette", 1], "menu": ["Cozette", 3]
+  },
+  "RetroMusii-ModernA": {
+   "name": "Modern A", "covers": "ASCII", "desc": "picopadii's Modern A fonts, indigo", "accent": "9FA8DA",
+   "title": ["Tiny5", 5], "body": ["Departure", 3], "bar": ["Departure", 2], "label": ["Tiny5", 1], "big": ["Departure", 3], "small": ["Tiny5", 2], "date": ["Departure", 1], "menu": ["Departure", 3]
+  },
+  "RetroMusii-DOS": {
+   "name": "DOS", "covers": "ASCII", "desc": "picopadii's DOS fonts, amber", "accent": "FFD54F",
+   "title": ["IBMBIOS", 5], "body": ["IBMVGA", 2], "bar": ["IBMBIOS", 2], "label": ["IBMBIOS", 1], "big": ["IBMVGA", 3], "small": ["IBMBIOS", 1], "date": ["IBMVGA", 1], "menu": ["IBMVGA", 3]
+  },
+  "RetroMusii-Unix": {
+   "name": "Unix", "covers": "Latin with accents", "desc": "picopadii's Unix fonts, terminal green", "accent": "AED581",
+   "title": ["Fixed5x8", 5], "body": ["Fixed6x13B", 2], "bar": ["Fixed6x13B", 2], "label": ["Fixed5x8", 1], "big": ["Fixed6x13B", 3], "small": ["Fixed6x13B", 1], "date": ["Fixed6x13B", 1], "menu": ["Fixed6x13B", 3]
+  },
+  "RetroMusii-Commodore": {
+   "name": "Commodore", "covers": "ASCII", "desc": "picopadii's Commodore font, C64 blue", "accent": "8C9EFF",
+   "title": ["Arcade", 5], "body": ["BESCII", 3], "bar": ["BESCII", 2], "label": ["BESCII", 1], "big": ["BESCII", 4], "small": ["BESCII", 1], "date": ["BESCII", 2], "menu": ["BESCII", 4]
+  },
+  "RetroMusii-Arcade": {
+   "name": "Arcade", "covers": "ASCII", "desc": "picopadii's Arcade fonts, pink", "accent": "F48FB1",
+   "title": ["Arcade", 5], "body": ["Tiny8", 5], "bar": ["Arcade", 2], "label": ["Tiny8", 1], "big": ["Arcade", 4], "small": ["Tiny8", 2], "date": ["Tiny8", 3], "menu": ["Arcade", 4]
+  },
+  "RetroMusii-Kana": {
+   "name": "Kana", "covers": "Latin, kana, kanji", "desc": "Galmuri and Ark Pixel (Latin, kana, kanji), deep purple", "accent": "B39DDB",
+   "title": ["Galmuri11", 3], "body": ["Ark10", 2], "bar": ["Galmuri9", 2], "label": ["Galmuri7", 1], "big": ["Galmuri11", 2], "small": ["Galmuri9", 1], "date": ["Ark10", 1], "menu": ["Ark12", 2]
+  },
+  "RetroMusii-Fusion": {
+   "name": "Fusion", "covers": "Latin, kana, kanji", "desc": "Fusion Pixel (Latin, kana, kanji), indigo", "accent": "9FA8DA",
+   "title": ["Fusion8", 5], "body": ["Fusion12", 3], "bar": ["Fusion12", 2], "label": ["Fusion8", 1], "big": ["Fusion8", 4], "small": ["Fusion12", 1], "date": ["Fusion12", 1], "menu": ["Fusion12", 3]
+  },
+  "RetroMusii-MonaJP": {
+   "name": "MonaJP", "covers": "Latin, kana, kanji", "desc": "MonaJP Krypton, from Moralerspace (Monaspace + IBM Plex Sans JP), cyan", "accent": "80DEEA",
+   "title": ["MonaJPKryptonB", 52], "body": ["MonaJPKrypton", 34], "bar": ["MonaJPKrypton", 26], "label": ["MonaJPKrypton", 14], "big": ["MonaJPKryptonB", 40], "small": ["MonaJPKrypton", 16], "date": ["MonaJPKrypton", 20], "menu": ["MonaJPKrypton", 40]
+  },
+  "RetroMusii-MonaJP-Radon": {
+   "name": "MonaJP Radon", "covers": "Latin, kana, kanji", "desc": "MonaJP Krypton with a Radon title, from Moralerspace (Monaspace + IBM Plex Sans JP), cyan", "accent": "80DEEA",
+   "title": ["MonaJPRadonB", 52], "body": ["MonaJPKrypton", 34], "bar": ["MonaJPKrypton", 26], "label": ["MonaJPKrypton", 14], "big": ["MonaJPKryptonB", 40], "small": ["MonaJPKrypton", 16], "date": ["MonaJPKrypton", 20], "menu": ["MonaJPKrypton", 40]
+  },
+  "RetroMusii-ProtoJP": {
+   "name": "ProtoJP", "covers": "Latin, kana, kanji", "desc": "ProtoJP (0xProto + IBM Plex Sans JP), teal", "accent": "80CBC4",
+   "title": ["ProtoJPB", 56], "body": ["ProtoJP", 34], "bar": ["ProtoJP", 26], "label": ["ProtoJP", 14], "big": ["ProtoJPB", 40], "small": ["ProtoJP", 16], "date": ["ProtoJP", 20], "menu": ["ProtoJP", 40]
+  },
+  "RetroMusii-DuoJP": {
+   "name": "DuoJP", "covers": "Latin, kana, kanji", "desc": "DuoJP (iA Writer Duo + IBM Plex Sans JP), indigo", "accent": "9FA8DA",
+   "title": ["DuoJPB", 46], "body": ["DuoJP", 34], "bar": ["DuoJP", 26], "label": ["DuoJP", 14], "big": ["DuoJPB", 40], "small": ["DuoJP", 16], "date": ["DuoJP", 20], "menu": ["DuoJP", 40]
+  },
+  "RetroMusii-DuoJP-Proto": {
+   "name": "DuoJP Proto", "covers": "Latin, kana, kanji", "desc": "DuoJP with a ProtoJP Bold title, indigo", "accent": "9FA8DA",
+   "title": ["ProtoJPB", 56], "body": ["DuoJP", 34], "bar": ["DuoJP", 26], "label": ["DuoJP", 14], "big": ["ProtoJPB", 40], "small": ["DuoJP", 16], "date": ["DuoJP", 20], "menu": ["DuoJP", 40]
+  }
+ }
+}
