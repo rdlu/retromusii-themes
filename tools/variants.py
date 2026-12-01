@@ -38,6 +38,11 @@ FONTS = {
     'BESCII':   ('bescii/bescii-mono.bdf', 'BESCII Mono (CC0, Damian Vila)'),
     'Arcade':   ('arcade/arcade.bdf', 'Arcade, from Press Start 2P (OFL 1.1, CodeMan38)'),
     'Pico8':    ('pico8/pico8.bdf', 'PICO-8 font (CC0, Lexaloffle Games)'),
+    'Ark10':    ('ark-pixel/ark-pixel-10px-proportional-ja.bdf', 'Ark Pixel 10px (OFL 1.1, TakWolf)'),
+    'Ark12':    ('ark-pixel/ark-pixel-12px-proportional-ja.bdf', 'Ark Pixel 12px (OFL 1.1, TakWolf)'),
+    'Galmuri7': ('galmuri/Galmuri7.bdf', 'Galmuri7 (OFL 1.1, Lee Minseo)'),
+    'Galmuri9': ('galmuri/Galmuri9.bdf', 'Galmuri9 (OFL 1.1, Lee Minseo)'),
+    'Galmuri11': ('galmuri/Galmuri11.bdf', 'Galmuri11 (OFL 1.1, Lee Minseo)'),
 }
 
 # Font roles (WPS slot): title (2), body: artist and album (3), top bar (4),
@@ -73,6 +78,15 @@ VARIANTS = {
         'label': ('BESCII', 1), 'big': ('BESCII', 4), 'small': ('BESCII', 1),
         'date': ('BESCII', 2), 'menu': ('BESCII', 4),
     },
+    # Latin with accents, kana and kanji: Galmuri for the playful title,
+    # Ark Pixel for the rest
+    'RetroMusii-Kana': {
+        'desc': 'Galmuri and Ark Pixel (Latin, kana, kanji), deep purple',
+        'accent': 'B39DDB',  # Material Deep Purple 200
+        'title': ('Galmuri11', 2), 'body': ('Ark10', 2), 'bar': ('Galmuri9', 2),
+        'label': ('Galmuri7', 1), 'big': ('Galmuri11', 2), 'small': ('Galmuri9', 1),
+        'date': ('Ark10', 1), 'menu': ('Ark12', 2),
+    },
     'RetroMusii-Arcade': {
         'desc': "picopadii's Arcade fonts, pink",
         'accent': 'F48FB1',  # Material Pink 200
@@ -84,8 +98,11 @@ VARIANTS = {
 
 
 def bdf_metrics(path):
-    """(line height, widest advance) of a BDF font."""
+    """(line height, widest ASCII advance) of a BDF font. Only ASCII counts
+    for the width: the layout sizes its fields for digits and Latin, and a
+    CJK font's full-width glyphs would double it."""
     asc = desc = width = 0
+    enc = -1
     for line in open(path, encoding='latin-1'):
         f = line.split()
         if not f:
@@ -94,7 +111,9 @@ def bdf_metrics(path):
             asc = int(f[1])
         elif f[0] == 'FONT_DESCENT':
             desc = int(f[1])
-        elif f[0] == 'DWIDTH':
+        elif f[0] == 'ENCODING':
+            enc = int(f[1])
+        elif f[0] == 'DWIDTH' and 32 <= enc < 127:
             width = max(width, int(f[1]))
     return asc + desc, width
 

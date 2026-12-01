@@ -38,6 +38,7 @@ build uses for its Bluetooth menu.
 | RetroMusii-Unix | misc-fixed 5x8 at 32 | misc-fixed 6x13B at 26 | 6x13B at 39 | 6x13B at 26 | Light Green 300 `AED581` |
 | RetroMusii-Commodore | Arcade 32 | BESCII 24 | BESCII 32 | BESCII 16 | Indigo A100 `8C9EFF` |
 | RetroMusii-Arcade | Arcade 32 | PICO-8 24 | Arcade 32 | Arcade 16 | Pink 200 `F48FB1` |
+| RetroMusii-Kana | Galmuri11 32 | Ark Pixel 10 at 28 | Ark Pixel 12 at 32 | Galmuri9 24 | Deep Purple 200 `B39DDB` |
 
 The accents are Material 200/300 tones, which keep their contrast on the
 black background. They colour the track title, the progress and volume
@@ -49,7 +50,9 @@ from it by `tools/variants.py` (`mise run variants`), which holds each
 variant's fonts and accent and works out the layout from the font sizes.
 Change a variant there, not in its generated files. Most of these fonts
 cover ASCII only (Cozette, Spleen and misc-fixed go further), so accented
-or Japanese titles show placeholder boxes in the others.
+or Japanese titles show placeholder boxes in them. RetroMusii-Kana is the
+one for those: Galmuri and Ark Pixel cover Latin with accents, kana and
+kanji (Ark Pixel 12: about 18,700; Galmuri: about 6,400).
 
 ### Screenshots
 
@@ -64,6 +67,7 @@ the R1 with `mise run screenshots`. Refresh them after changing a theme.
 | RetroMusii-Unix | ![](docs/screenshots/RetroMusii-Unix-wps.png) | ![](docs/screenshots/RetroMusii-Unix-menu.png) |
 | RetroMusii-Commodore | ![](docs/screenshots/RetroMusii-Commodore-wps.png) | ![](docs/screenshots/RetroMusii-Commodore-menu.png) |
 | RetroMusii-Arcade | ![](docs/screenshots/RetroMusii-Arcade-wps.png) | ![](docs/screenshots/RetroMusii-Arcade-menu.png) |
+| RetroMusii-Kana | ![](docs/screenshots/RetroMusii-Kana-wps.png) | ![](docs/screenshots/RetroMusii-Kana-menu.png) |
 | OneBitMono | ![](docs/screenshots/OneBitMono-wps.png) | ![](docs/screenshots/OneBitMono-menu.png) |
 
 ## Fonts
@@ -80,6 +84,10 @@ the R1 with `mise run screenshots`. Refresh them after changing a theme.
 - Departure Mono by Helena Zhang, and Tiny5 by the Tiny5 Project Authors
   (both SIL OFL 1.1, no Reserved Font Name)
 - BESCII Mono by Damian Vila (CC0)
+- [Ark Pixel](https://github.com/TakWolf/ark-pixel-font) 2026.11.10 by
+  TakWolf, 10 and 12 px proportional, Japanese build (SIL OFL 1.1)
+- [Galmuri](https://github.com/quiple/galmuri) 2.40.4 by Lee Minseo, 7, 9
+  and 11 px (SIL OFL 1.1)
 - Arcade: picopadii's ASCII conversion of Press Start 2P by CodeMan38
   (SIL OFL 1.1). Press Start 2P is a Reserved Font Name, so the modified
   version is called Arcade; see `fonts-src/arcade/Arcade-OFL.txt`
