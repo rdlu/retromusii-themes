@@ -1,6 +1,6 @@
 # The RetroMusii site: documentation and the in-browser theme builder.
 # Build with `mise run site:build` (or site:serve); see docs/develop.
-baseURL = "https://rdlu.github.io/retromusii-themes/"
+baseURL = "https://retromusii.dlu.one/"
 title = "RetroMusii Themes"
 enableGitInfo = false
 disableKinds = ["taxonomy", "term", "RSS"]
