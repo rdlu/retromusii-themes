@@ -1,0 +1,51 @@
+# Custom Rockbox themes for the HiBy R1. List the tasks with `mise tasks`.
+#
+# rockbox/ mirrors the player's /.rockbox folder: deploying copies it on
+# top, so settings and other themes on the card are left alone.
+#
+# Machine-specific settings go in mise.local.toml (gitignored) or the
+# environment, e.g. SDCARD = "/run/media/me/MUSIC".
+
+[env]
+# The card's .rockbox folder as seen over adb
+R1_ROCKBOX = "/data/mnt/sd_0/.rockbox"
+# Mount point of the SD card (card reader or USB mass storage)
+SDCARD = "{{ get_env(name='SDCARD', default='') }}"
+# Rockbox's host tools (convbdf), from a built rockbox checkout
+RB_TOOLS = "{{ get_env(name='RB_TOOLS', default=config_root ~ '/../rockbox/tools') }}"
+
+[tasks.fonts]
+description = "Regenerate rockbox/fonts/*-Cozette.fnt and *-Spleen.fnt from fonts-src/"
+run = "tools/build-fonts.sh"
+
+[tasks."deploy:adb"]
+description = "Copy rockbox/ onto the R1 over adb (then restart Rockbox or reselect the theme)"
+run = '''
+set -e
+for d in themes wps fonts icons; do
+    [ -d "rockbox/$d" ] && adb push "rockbox/$d/." "$R1_ROCKBOX/$d/"
+done
+adb shell sync
+'''
+
+[tasks."deploy:sd"]
+description = "Copy rockbox/ onto the mounted SD card ($SDCARD)"
+run = '''
+set -e
+[ -n "$SDCARD" ] && [ -d "$SDCARD/.rockbox" ] || { echo "Set SDCARD to the card's mount point" >&2; exit 1; }
+rsync -rt --modify-window=2 rockbox/ "$SDCARD/.rockbox/"
+sync
+'''
+
+[tasks.restart]
+description = "Restart Rockbox on the R1 cleanly (SIGINT), so it reloads skins and fonts"
+run = '''
+adb shell 'cd /; P=$(pidof rockbox.r1); if [ -n "$P" ]; then kill -INT $P; for i in $(seq 1 100); do [ -d /proc/$P ] || break; usleep 250000; done; fi; start-stop-daemon -S -b -x /usr/bin/bootloader.rb' </dev/null
+'''
+
+[tasks.shot]
+description = "Screenshot the R1 into shots/<timestamp>.png"
+run = '''
+mkdir -p shots
+tools/r1-shot.sh "shots/$(date +%Y%m%d-%H%M%S).png"
+'''

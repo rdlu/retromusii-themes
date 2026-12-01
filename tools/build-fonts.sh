@@ -1,0 +1,30 @@
+#!/bin/sh
+# Regenerate the Rockbox .fnt files in rockbox/fonts/ from the BDF sources
+# in fonts-src/. Needs Rockbox's convbdf (RB_TOOLS, default: the rockbox
+# checkout next to this one) and python3.
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+convbdf=${RB_TOOLS:-$root/../rockbox/tools}/convbdf
+out=$root/rockbox/fonts
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+if [ ! -x "$convbdf" ]; then
+    echo "convbdf not found at $convbdf (build it with 'make -C <rockbox>/tools convbdf', or set RB_TOOLS)" >&2
+    exit 1
+fi
+
+# Cozette: native 13 px, plus an exact 2x (26 px) for the menus and titles.
+# -l 65535: the BMP only; convbdf can't store glyphs above it.
+"$convbdf" -f -l 65535 -o "$out/13-Cozette.fnt" "$root/fonts-src/cozette/cozette.bdf"
+python3 -I "$root/tools/bdfscale.py" "$root/fonts-src/cozette/cozette.bdf" "$tmp/cozette-x2.bdf" 2
+"$convbdf" -f -l 65535 -o "$out/26-Cozette.fnt" "$tmp/cozette-x2.bdf"
+
+# Spleen: every native size, named by pixel height.
+for sz in 5x8 6x12 8x16 12x24 16x32; do
+    h=${sz#*x}
+    "$convbdf" -f -o "$out/$(printf %02d "$h")-Spleen.fnt" "$root/fonts-src/spleen/spleen-$sz.bdf"
+done
+
+ls -l "$out"/*-Cozette.fnt "$out"/*-Spleen.fnt

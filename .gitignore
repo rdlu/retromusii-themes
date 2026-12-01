@@ -1,0 +1,15 @@
+mise.local.toml
+shots/
+
+# Fonts that came with the original OneBitMono theme pack: large, and no
+# licence was shipped with them. Get them from the original theme (see
+# README) instead of committing them.
+rockbox/fonts/07-LanaPixel.fnt
+rockbox/fonts/14-LanaPixel.fnt
+rockbox/fonts/21-LanaPixel.fnt
+rockbox/fonts/29-squaredot.fnt
+rockbox/fonts/20-digital7mono.fnt
+# Part of Rockbox's own font pack
+rockbox/fonts/12-Sazanami-Mincho.fnt
+# Glyph caches Rockbox writes next to fonts
+*.gc
