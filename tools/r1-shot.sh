@@ -9,7 +9,9 @@ out=${1:?usage: $0 out.png}
 raw=$(mktemp)
 trap 'rm -f "$raw"' EXIT
 
-adb shell 'y=$(cut -d, -f2 /sys/class/graphics/fb0/pan); dd if=/dev/fb0 bs=960 skip=$y count=800 2>/dev/null | base64' \
+# Copy the frame to a file in one read first: piping dd straight into base64
+# reads the rows slowly, and moving content (scrolling text) comes out sheared.
+adb shell 'y=$(cut -d, -f2 /sys/class/graphics/fb0/pan); f=/tmp/r1-shot.raw; dd if=/dev/fb0 of=$f bs=$((960*800)) count=1 skip=$((y/800)) 2>/dev/null; base64 $f; rm -f $f' \
     | tr -d '\r' | base64 -d > "$raw"
 ffmpeg -loglevel error -y -f rawvideo -pixel_format rgb565le -video_size 480x800 -i "$raw" "$out"
 echo "$out"
