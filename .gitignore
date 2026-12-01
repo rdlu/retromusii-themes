@@ -14,3 +14,4 @@ rockbox/fonts/12-Sazanami-Mincho.fnt
 # Glyph caches Rockbox writes next to fonts
 *.gc
 .r1-apply/
+.fontcache/

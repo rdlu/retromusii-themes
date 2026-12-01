@@ -24,7 +24,11 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RB = os.path.join(ROOT, 'rockbox')
 SRC = os.path.join(ROOT, 'fonts-src')
-CONVBDF = os.path.join(os.environ.get('RB_TOOLS', os.path.join(ROOT, '..', 'rockbox', 'tools')), 'convbdf')
+RB_TOOLS = os.environ.get('RB_TOOLS', os.path.join(ROOT, '..', 'rockbox', 'tools'))
+CONVBDF = os.path.join(RB_TOOLS, 'convbdf')
+CONVTTF = os.path.join(RB_TOOLS, 'convttf')
+# convttf output, kept between runs: converting a CJK font takes a while
+CACHE = os.path.join(ROOT, '.fontcache')
 TEMPLATE = 'RetroMusii-ModernB'
 
 # label, source BDF (in fonts-src/), and the licence line for the headers
@@ -45,6 +49,23 @@ FONTS = {
     'Galmuri11': ('galmuri/Galmuri11.bdf', 'Galmuri11 (OFL 1.1, Lee Minseo)'),
     'Fusion8':  ('fusion-pixel/fusion-pixel-8px-monospaced-ja.bdf', 'Fusion Pixel 8px (OFL 1.1, TakWolf)'),
     'Fusion12': ('fusion-pixel/fusion-pixel-12px-monospaced-ja.bdf', 'Fusion Pixel 12px (OFL 1.1, TakWolf)'),
+    # Moralerspace HW (Monaspace + IBM Plex Sans JP). "Moralerspace" is a
+    # Reserved Font Name and the .fnt conversion is a Modified Version, so
+    # the converted fonts are called MonaJP.
+    'MonaJPKrypton':  ('moralerspace/MoralerspaceKryptonHW-Regular.ttf', 'MonaJP Krypton, from Moralerspace HW (OFL 1.1, Yuko Otawara)'),
+    'MonaJPKryptonB': ('moralerspace/MoralerspaceKryptonHW-Bold.ttf', 'MonaJP Krypton Bold, from Moralerspace HW (OFL 1.1, Yuko Otawara)'),
+    # Latin fonts with IBM Plex Sans JP's kana and kanji merged in by
+    # tools/mergejp.py: (latin, japanese) sources. "iA Writer" and "Plex" are
+    # Reserved Font Names, hence ProtoJP and DuoJP.
+    'ProtoJP':   (('0xproto/0xProto-Regular.ttf', 'plex-sans-jp/IBMPlexSansJP-Regular.otf'),
+                  'ProtoJP: 0xProto (OFL 1.1, 0xType) + IBM Plex Sans JP (OFL 1.1, IBM)'),
+    'ProtoJPB':  (('0xproto/0xProto-Bold.ttf', 'plex-sans-jp/IBMPlexSansJP-Bold.otf'),
+                  'ProtoJP Bold: 0xProto (OFL 1.1, 0xType) + IBM Plex Sans JP (OFL 1.1, IBM)'),
+    'DuoJP':     (('ia-writer-duo/iAWriterDuoS-Regular.ttf', 'plex-sans-jp/IBMPlexSansJP-Regular.otf'),
+                  'DuoJP: iA Writer Duo (OFL 1.1, iA) + IBM Plex Sans JP (OFL 1.1, IBM)'),
+    'DuoJPB':    (('ia-writer-duo/iAWriterDuoS-Bold.ttf', 'plex-sans-jp/IBMPlexSansJP-Bold.otf'),
+                  'DuoJP Bold: iA Writer Duo (OFL 1.1, iA) + IBM Plex Sans JP (OFL 1.1, IBM)'),
+    'MonaJPRadonB':   ('moralerspace/MoralerspaceRadonHW-Bold.ttf', 'MonaJP Radon Bold, from Moralerspace HW (OFL 1.1, Yuko Otawara)'),
 }
 # fonts to embolden with bdfscale --bold (none at the moment)
 BOLD = set()
@@ -99,6 +120,44 @@ VARIANTS = {
         'label': ('Fusion8', 1), 'big': ('Fusion8', 4), 'small': ('Fusion12', 1),
         'date': ('Fusion12', 1), 'menu': ('Fusion12', 3),
     },
+    # Smooth (anti-aliased) fonts from TTF: sizes are in pixels, not scales
+    'RetroMusii-MonaJP': {
+        'desc': 'MonaJP Krypton, from Moralerspace (Monaspace + IBM Plex Sans JP), cyan',
+        'accent': '80DEEA',  # Material Cyan 200
+        'title': ('MonaJPKryptonB', 40), 'body': ('MonaJPKrypton', 30), 'bar': ('MonaJPKrypton', 26),
+        'label': ('MonaJPKrypton', 14), 'big': ('MonaJPKryptonB', 40), 'small': ('MonaJPKrypton', 16),
+        'date': ('MonaJPKrypton', 20), 'menu': ('MonaJPKrypton', 40),
+    },
+    # the same with Radon (Monaspace's handwriting face) for the track title
+    'RetroMusii-MonaJP-Radon': {
+        'desc': 'MonaJP Krypton with a Radon title, from Moralerspace (Monaspace + IBM Plex Sans JP), cyan',
+        'accent': '80DEEA',  # Material Cyan 200
+        'title': ('MonaJPRadonB', 40), 'body': ('MonaJPKrypton', 30), 'bar': ('MonaJPKrypton', 26),
+        'label': ('MonaJPKrypton', 14), 'big': ('MonaJPKryptonB', 40), 'small': ('MonaJPKrypton', 16),
+        'date': ('MonaJPKrypton', 20), 'menu': ('MonaJPKrypton', 40),
+    },
+    # 0xProto and iA Writer Duo with Japanese (see ProtoJP / DuoJP above)
+    'RetroMusii-ProtoJP': {
+        'desc': 'ProtoJP (0xProto + IBM Plex Sans JP), teal',
+        'accent': '80CBC4',  # Material Teal 200
+        'title': ('ProtoJPB', 46), 'body': ('ProtoJP', 30), 'bar': ('ProtoJP', 26),
+        'label': ('ProtoJP', 14), 'big': ('ProtoJPB', 40), 'small': ('ProtoJP', 16),
+        'date': ('ProtoJP', 20), 'menu': ('ProtoJP', 40),
+    },
+    'RetroMusii-DuoJP': {
+        'desc': 'DuoJP (iA Writer Duo + IBM Plex Sans JP), indigo',
+        'accent': '9FA8DA',  # Material Indigo 200
+        'title': ('DuoJPB', 40), 'body': ('DuoJP', 30), 'bar': ('DuoJP', 26),
+        'label': ('DuoJP', 14), 'big': ('DuoJPB', 40), 'small': ('DuoJP', 16),
+        'date': ('DuoJP', 20), 'menu': ('DuoJP', 40),
+    },
+    'RetroMusii-DuoJP-Proto': {
+        'desc': 'DuoJP with a ProtoJP Bold title, indigo',
+        'accent': '9FA8DA',  # Material Indigo 200
+        'title': ('ProtoJPB', 46), 'body': ('DuoJP', 30), 'bar': ('DuoJP', 26),
+        'label': ('DuoJP', 14), 'big': ('ProtoJPB', 40), 'small': ('DuoJP', 16),
+        'date': ('DuoJP', 20), 'menu': ('DuoJP', 40),
+    },
     'RetroMusii-Arcade': {
         'desc': "picopadii's Arcade fonts, pink",
         'accent': 'F48FB1',  # Material Pink 200
@@ -130,17 +189,77 @@ def bdf_metrics(path):
     return asc + desc, width
 
 
+def fnt_metrics(path):
+    """(line height, widest ASCII advance) of a Rockbox .fnt file."""
+    import struct
+    d = open(path, 'rb').read()
+    maxw, h, _asc, _depth, first, _dflt, size, nbits, noff, nwid = struct.unpack('<HHHHIIIIII', d[4:36])
+    if not nwid:
+        return h, maxw
+    pos = 36 + nbits
+    if noff:
+        wide = nbits >= 0xFFDB
+        pos += (-pos) % (4 if wide else 2)
+        pos += noff * (4 if wide else 2)
+    widths = d[pos:pos + nwid]
+    return h, max(widths[c - first] for c in range(32, 127) if 0 <= c - first < len(widths))
+
+
 class Font:
+    """A font role: a BDF scaled by n, or a TTF/OTF rendered at n px."""
     def __init__(self, label, n):
         self.label, self.n = label, n
-        self.src = os.path.join(SRC, FONTS[label][0])
-        h, w = bdf_metrics(self.src)
+        spec = FONTS[label][0]
+        if isinstance(spec, tuple):   # (latin, japanese): merge first
+            self.src = self.merge_jp(label, *[os.path.join(SRC, p) for p in spec])
+        else:
+            self.src = os.path.join(SRC, spec)
         self.bold = label in BOLD
-        self.h, self.cw = h * n, (w + self.bold) * n
+        self.ttf = self.src.lower().endswith(('.ttf', '.otf'))
+        if self.ttf:
+            self.cached = self.convert_ttf()
+            self.h, self.cw = fnt_metrics(self.cached)
+        else:
+            h, w = bdf_metrics(self.src)
+            self.h, self.cw = h * n, (w + self.bold) * n
         self.file = '%02d-%s.fnt' % (self.h, label)
+
+    @staticmethod
+    def merge_jp(label, latin, jp):
+        os.makedirs(CACHE, exist_ok=True)
+        out = os.path.join(CACHE, label + '.ttf')
+        if not (os.path.exists(out) and os.path.getmtime(out) >= max(
+                os.path.getmtime(latin), os.path.getmtime(jp),
+                os.path.getmtime(os.path.join(ROOT, 'tools', 'mergejp.py')))):
+            family = label[:-1] if label.endswith('B') else label
+            subprocess.run(['fontforge', '-lang=py', '-script', os.path.join(ROOT, 'tools', 'mergejp.py'),
+                            latin, jp, out, family], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return out
+
+    def convert_ttf(self):
+        """Render at the pixel size whose line height is closest to n: fonts
+        differ a lot in line spacing (0xProto's is about 1.5 em)."""
+        os.makedirs(CACHE, exist_ok=True)
+
+        def render(px):
+            out = os.path.join(CACHE, '%s-%dpx.fnt' % (self.label, px))
+            if not (os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(self.src)):
+                # BMP only (Rockbox's limit); anti-aliased (4-bit) glyphs
+                subprocess.run([CONVTTF, '-p', str(px), '-l', '65535', '-o', out, self.src],
+                               check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return out, fnt_metrics(out)[0]
+
+        out, h = render(self.n)
+        if abs(h - self.n) > 1:
+            out, h = render(max(6, round(self.n * self.n / h)))
+        return out
 
     def build(self, tmp):
         out = os.path.join(RB, 'fonts', self.file)
+        if self.ttf:
+            shutil.copyfile(self.cached, out)
+            return
         src = self.src
         if self.n > 1 or self.bold:
             src = os.path.join(tmp, '%s-x%d.bdf' % (self.label, self.n))
@@ -287,8 +406,10 @@ def make(name, v, tmp):
 
 
 def main(names):
-    if not os.access(CONVBDF, os.X_OK):
-        raise SystemExit('convbdf not found at %s (set RB_TOOLS)' % CONVBDF)
+    for tool in (CONVBDF, CONVTTF):
+        if not os.access(tool, os.X_OK):
+            raise SystemExit('%s not found (build it with make -C <rockbox>/tools %s, or set RB_TOOLS)'
+                             % (tool, os.path.basename(tool)))
     with tempfile.TemporaryDirectory() as tmp:
         for name in names or VARIANTS:
             make(name, VARIANTS[name], tmp)

@@ -57,6 +57,35 @@ cover Latin with accents, kana and kanji (Fusion Pixel 12: about 19,500;
 Ark Pixel 12: about 18,700; Galmuri: about 6,400). Fusion's chunky 8 px
 title is the closest to RetroMusii-ModernB's PICO-8 one.
 
+#### Smooth fonts with Japanese
+
+These variants use outline (TTF/OTF) fonts converted with Rockbox's
+`convttf`, which renders them anti-aliased, instead of pixel fonts. Each
+covers Latin with accents, kana and kanji, so Japanese titles show in the
+same font as the rest.
+
+| Theme | Track title | Artist, album | Menus | Top bar | Accent |
+|---|---|---|---|---|---|
+| RetroMusii-MonaJP | MonaJP Krypton Bold 40 | MonaJP Krypton 30 | MonaJP Krypton 40 | MonaJP Krypton 26 | Cyan 200 `80DEEA` |
+| RetroMusii-MonaJP-Radon | MonaJP Radon Bold 40 | MonaJP Krypton 30 | MonaJP Krypton 40 | MonaJP Krypton 26 | Cyan 200 `80DEEA` |
+| RetroMusii-ProtoJP | ProtoJP Bold 46 | ProtoJP 30 | ProtoJP 40 | ProtoJP 26 | Teal 200 `80CBC4` |
+| RetroMusii-DuoJP | DuoJP Bold 40 | DuoJP 30 | DuoJP 40 | DuoJP 26 | Indigo 200 `9FA8DA` |
+| RetroMusii-DuoJP-Proto | ProtoJP Bold 46 | DuoJP 30 | DuoJP 40 | DuoJP 26 | Indigo 200 `9FA8DA` |
+
+The sizes are line heights in pixels: `tools/variants.py` picks the
+`convttf` pixel size whose line height comes closest, since fonts differ a
+lot in line spacing. MonaJP is Moralerspace HW (Monaspace with IBM Plex
+Sans JP). ProtoJP (0xProto) and DuoJP (iA Writer Duo) are merged here:
+`tools/mergejp.py` copies IBM Plex Sans JP's kana, kanji and full-width
+forms into the Latin font with FontForge, and `variants.py` runs it when
+a merged font is missing from `.fontcache/`. Rockbox can't fall back to a
+second font for characters one lacks, so a font has to carry both scripts.
+
+These fonts are large: every glyph is stored as a 4-bit bitmap, and with
+about 13,000–20,000 CJK glyphs each size takes 1–12 MB (about 116 MB for
+all five themes). Building them needs FontForge and a `convttf` built in
+the Rockbox checkout (`make convttf` in `tools/`).
+
 ### Screenshots
 
 `docs/screenshots/` has each theme's play screen and main menu, taken on
@@ -72,11 +101,17 @@ the R1 with `mise run screenshots`. Refresh them after changing a theme.
 | RetroMusii-Arcade | ![](docs/screenshots/RetroMusii-Arcade-wps.png) | ![](docs/screenshots/RetroMusii-Arcade-menu.png) |
 | RetroMusii-Kana | ![](docs/screenshots/RetroMusii-Kana-wps.png) | ![](docs/screenshots/RetroMusii-Kana-menu.png) |
 | RetroMusii-Fusion | ![](docs/screenshots/RetroMusii-Fusion-wps.png) | ![](docs/screenshots/RetroMusii-Fusion-menu.png) |
+| RetroMusii-MonaJP | ![](docs/screenshots/RetroMusii-MonaJP-wps.png) | ![](docs/screenshots/RetroMusii-MonaJP-menu.png) |
+| RetroMusii-MonaJP-Radon | ![](docs/screenshots/RetroMusii-MonaJP-Radon-wps.png) | ![](docs/screenshots/RetroMusii-MonaJP-Radon-menu.png) |
+| RetroMusii-ProtoJP | ![](docs/screenshots/RetroMusii-ProtoJP-wps.png) | ![](docs/screenshots/RetroMusii-ProtoJP-menu.png) |
+| RetroMusii-DuoJP | ![](docs/screenshots/RetroMusii-DuoJP-wps.png) | ![](docs/screenshots/RetroMusii-DuoJP-menu.png) |
+| RetroMusii-DuoJP-Proto | ![](docs/screenshots/RetroMusii-DuoJP-Proto-wps.png) | ![](docs/screenshots/RetroMusii-DuoJP-Proto-menu.png) |
 | OneBitMono | ![](docs/screenshots/OneBitMono-wps.png) | ![](docs/screenshots/OneBitMono-menu.png) |
 
 ## Fonts
 
-`fonts-src/` holds the BDF sources, each with its licence:
+`fonts-src/` holds the font sources (BDF, and TTF/OTF for the smooth
+fonts), each with its licence:
 - [Cozette](https://github.com/the-moonwitch/Cozette) 1.30.0 by Ines (MIT)
 - [Spleen](https://github.com/fcambus/spleen) 2.2.0 by Frederic Cambus
   (BSD 2-Clause)
@@ -99,6 +134,20 @@ the R1 with `mise run screenshots`. Refresh them after changing a theme.
 - Arcade: picopadii's ASCII conversion of Press Start 2P by CodeMan38
   (SIL OFL 1.1). Press Start 2P is a Reserved Font Name, so the modified
   version is called Arcade; see `fonts-src/arcade/Arcade-OFL.txt`
+- [Moralerspace](https://github.com/yuru7/moralerspace) HW 2.0.0 by Yuko
+  Otawara, Krypton and Radon (SIL OFL 1.1). Moralerspace is a Reserved
+  Font Name, so the converted fonts are called MonaJP
+- [0xProto](https://github.com/0xType/0xProto) 2.502 by the 0xType
+  Project Authors (SIL OFL 1.1)
+- [iA Writer Duo](https://github.com/iaolo/iA-Fonts) by Information
+  Architects, based on IBM Plex Mono (SIL OFL 1.1, Reserved Font Names
+  "iA Writer" and "Plex")
+- [IBM Plex Sans JP](https://github.com/IBM/plex) 3.0.0 by IBM (SIL OFL
+  1.1, Reserved Font Name "Plex")
+
+ProtoJP and DuoJP, the merges of 0xProto and iA Writer Duo with IBM Plex
+Sans JP, are modified versions under the SIL OFL 1.1; they are renamed
+because of the Reserved Font Names.
 
 The BDF files of the picopadii fonts come from picopadii's
 `tools/screen-preview/fonts/bdf/`, with the licence files from its
