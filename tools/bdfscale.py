@@ -1,46 +1,87 @@
 #!/usr/bin/env python3
-"""Scale a BDF bitmap font by an integer factor (each pixel becomes NxN)."""
+"""Scale a BDF bitmap font by an integer factor (each pixel becomes NxN).
+
+usage: bdfscale.py in.bdf out.bdf N
+"""
 import sys
 
-def scale_hex_row(hexrow, width, n):
-    bits = bin(int(hexrow, 16))[2:].zfill(len(hexrow) * 4)[:width]
-    wide = ''.join(b * n for b in bits)
-    pad = (-len(wide)) % 8
-    wide += '0' * pad
-    return '%0*X' % (len(wide) // 4, int(wide, 2)) if wide else ''
+SCALED_PROPS = ('PIXEL_SIZE', 'POINT_SIZE', 'FONT_ASCENT', 'FONT_DESCENT',
+                'CAP_HEIGHT', 'X_HEIGHT', 'AVERAGE_WIDTH')
 
-def main(src, dst, n):
+
+def rows_to_bits(rows, width):
+    return [bin(int(r, 16))[2:].zfill(len(r) * 4)[:width] for r in rows]
+
+
+def bits_to_hex(bits):
+    if not bits:
+        return '00'
+    bits += '0' * ((-len(bits)) % 8)
+    return '%0*X' % (len(bits) // 4, int(bits, 2))
+
+
+def emit_glyph(out, glyph, n):
+    """glyph: dict with header lines, bbx [w, h, x, y], dwidth, rows."""
+    w, h, x, y = glyph['bbx']
+    bits = rows_to_bits(glyph['rows'], w)
+    adv = glyph['dwidth']
+    for line in glyph['head']:
+        k = line.split()[0]
+        if k == 'DWIDTH':
+            out.append('DWIDTH %d 0' % (adv * n))
+        elif k == 'BBX':
+            out.append('BBX %d %d %d %d' % (w * n, h * n, x * n, y * n))
+        else:
+            out.append(line)
+    out.append('BITMAP')
+    for b in bits:
+        row = bits_to_hex(''.join(c * n for c in b))
+        out.extend([row] * n)
+    out.append('ENDCHAR')
+
+
+def main(argv):
+    src, dst, n = argv[0], argv[1], int(argv[2])
+
     out = []
+    glyph = None
     in_bitmap = False
-    bbw = 0
     for line in open(src, encoding='latin-1'):
         line = line.rstrip('\n')
         f = line.split()
-        if not f:
-            out.append(line); continue
-        k = f[0]
-        if in_bitmap:
-            if k == 'ENDCHAR':
-                in_bitmap = False
-                out.append(line); continue
-            row = scale_hex_row(f[0], bbw, n)
-            out.extend([row] * n); continue
-        if k == 'SIZE':
-            out.append('SIZE %d %s %s' % (int(f[1]) * n, f[2], f[3]))
-        elif k == 'FONTBOUNDINGBOX' or k == 'BBX':
-            vals = [int(v) * n for v in f[1:5]]
+        k = f[0] if f else ''
+
+        if glyph is not None:
+            if in_bitmap:
+                if k == 'ENDCHAR':
+                    emit_glyph(out, glyph, n)
+                    glyph, in_bitmap = None, False
+                else:
+                    glyph['rows'].append(k)
+                continue
+            if k == 'BITMAP':
+                in_bitmap = True
+                continue
             if k == 'BBX':
-                bbw = int(f[1])
-            out.append(k + ' ' + ' '.join(map(str, vals)))
-        elif k in ('DWIDTH', 'SWIDTH'):
-            out.append('%s %d %d' % (k, int(f[1]) * n, int(f[2]) * n) if k == 'DWIDTH' else line)
-        elif k in ('PIXEL_SIZE', 'FONT_ASCENT', 'FONT_DESCENT', 'POINT_SIZE', 'CAP_HEIGHT', 'X_HEIGHT', 'AVERAGE_WIDTH'):
+                glyph['bbx'] = [int(v) for v in f[1:5]]
+            elif k == 'DWIDTH':
+                glyph['dwidth'] = int(f[1])
+            glyph['head'].append(line)
+            continue
+
+        if k == 'STARTCHAR':
+            glyph = {'head': [line], 'rows': [], 'bbx': [0, 0, 0, 0], 'dwidth': 0}
+        elif k == 'SIZE':
+            out.append('SIZE %d %s %s' % (int(f[1]) * n, f[2], f[3]))
+        elif k == 'FONTBOUNDINGBOX':
+            out.append('FONTBOUNDINGBOX ' + ' '.join(str(int(v) * n) for v in f[1:5]))
+        elif k in SCALED_PROPS:
             out.append('%s %d' % (k, int(f[1]) * n))
-        elif k == 'BITMAP':
-            in_bitmap = True
-            out.append(line)
         else:
             out.append(line)
+
     open(dst, 'w', encoding='latin-1').write('\n'.join(out) + '\n')
 
-main(sys.argv[1], sys.argv[2], int(sys.argv[3]))
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

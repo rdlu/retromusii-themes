@@ -13,12 +13,13 @@
 %X(d)
 
 # Preload Fonts
-%Fl(2,26-Cozette.fnt)
-%Fl(3,13-Cozette.fnt)
+%Fl(2,30-Pico8.fnt)
+%Fl(3,26-Cozette.fnt)
 %Fl(4,12-Spleen.fnt)
 %Fl(5,08-Spleen.fnt)
 %Fl(6,32-Spleen.fnt)
 %Fl(7,12-Spleen.fnt)
+%Fl(8,13-Cozette.fnt)
 
 # Preload Images
 %xl(battery,battery.bmp,0,0,10)
@@ -166,14 +167,14 @@
 # Same layout as the play screen (the "metadata" viewports below are shown
 # in both states). While locked, the top-bar clock becomes a LOCKED badge,
 # and the touch controls at the bottom give way to date, clock and battery.
-# Fonts: only slots loaded with %Fl above (3, 5, 6, 7).
+# Fonts: only slots loaded with %Fl above (5, 6, 7, 8).
 
 # Lock Indicator (in place of the top-bar clock)
 %Vl(lockscreen,-110,22,60,16,7)
 %acLOCKED%Vs(invert)
 
 # Day
-%Vl(lockscreen,20,718,280,-,3)
+%Vl(lockscreen,20,718,280,-,8)
 %al%?cu<Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday>, %cb %cd
 
 # Clock

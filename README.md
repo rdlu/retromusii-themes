@@ -25,8 +25,9 @@ Rockbox's font pack.
 
 | Use | OneBitMono | OneBitModernB |
 |---|---|---|
-| Menus, track title | Terminus 32 / squaredot 29 | Cozette 26 (2x) |
-| Artist, album, date | LanaPixel 14 | Cozette 13 |
+| Track title | squaredot 29 | PICO-8 30 (5x; ASCII only) |
+| Menus, artist, album | Terminus 32 / LanaPixel 14 | Cozette 26 (2x) |
+| Lock-screen date | LanaPixel 14 | Cozette 13 |
 | Top bar, badges, times | Sazanami 12, digital7mono 20 | Spleen 12 |
 | Small labels | LanaPixel 7 | Spleen 8 |
 | Lock-screen clock, battery | LanaPixel 21 | Spleen 32 |
@@ -39,10 +40,13 @@ It shares OneBitMono's images (copied into `wps/OneBitModernB/`).
 - [Cozette](https://github.com/the-moonwitch/Cozette) 1.30.0 by Ines (MIT)
 - [Spleen](https://github.com/fcambus/spleen) 2.2.0 by Frederic Cambus
   (BSD 2-Clause)
+- PICO-8 font by Lexaloffle Games (CC0), as converted by picopadii
 
 `mise run fonts` regenerates the `.fnt` files with Rockbox's `convbdf`
 (from a built checkout at `../rockbox`, or set `RB_TOOLS`).
-`tools/bdfscale.py` makes the exact 2x Cozette.
+`tools/bdfscale.py` makes the exact 2x Cozette and 5x PICO-8. The 5x
+PICO-8 is 20 px wide and monospaced, which older `convbdf` builds garble;
+use one with the glyph-offset fix (rockbox-hiby-r1, `r1-bt`).
 
 ## Other tasks
 
