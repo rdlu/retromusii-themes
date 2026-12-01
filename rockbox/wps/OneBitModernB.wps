@@ -15,7 +15,7 @@
 # Preload Fonts
 %Fl(2,30-Pico8.fnt)
 %Fl(3,26-Cozette.fnt)
-%Fl(4,12-Spleen.fnt)
+%Fl(4,24-Spleen.fnt)
 %Fl(5,08-Spleen.fnt)
 %Fl(6,32-Spleen.fnt)
 %Fl(7,12-Spleen.fnt)
@@ -47,17 +47,17 @@
 %Vl(metadata,0,0,480,800,-)
 
 # Playback Mode Icons
-%Vl(metadata,24,24,25,13,-)
+%Vl(metadata,24,22,25,13,-)
 %xd(playmodes,%mp)
 %T(0,0,25,13,play)
 %T(0,0,25,13,stop, long_press)
 
 # Track Number
-%Vl(metadata,54,24,80,24,4)
+%Vl(metadata,56,16,120,26,4)
 %al%pp %Sx(of) %pe
 
 # Clock
-%Vl(controls,-100,24,50,18,4)
+%Vl(controls,-114,16,64,26,4)
 %ac%?cf<%cH:%cM|%cl:%cM%cp>
 # #
 # %?lh<%Vd(loadstatus)|%Vd(loadstatic)>
@@ -67,7 +67,7 @@
 # %t(0.2)%xd(load,2);%t(0.2)%xd(load,3);%t(0.2)%xd(load,4);%t(0.2)%xd(load,5);%t(0.2)%xd(load,6);%t(0.2)%xd(load,7);%t(0.2)%xd(load,8);%t(0.2)%xd(load,9);%t(0.3)%xd(load,10);%t(0.3)%xd(load,9)%t(0.3)%xd(load,8);%t(0.2)%xd(load,9);%t(0.2)%xd(load,10);%t(0.2)%xd(load,9);%t(0.2)%xd(load,8);%t(0.2)%xd(load,7);%t(0.2)%xd(load,6);%t(0.2)%xd(load,5);%t(0.2)%xd(load,4);%t(0.1)%xd(load,3);%t(0.1)%xd(load,2);%t(0.2)%xd(load,1)
 
 # Battery (graphical)
-%Vl(metadata,437,24,23,10,-)
+%Vl(metadata,437,23,23,10,-)
 %?if(%bl,>,90)<%xd(battery,10)|%?if(%bl,>,80)<%xd(battery,9)|%?if(%bl,>,70)<%xd(battery,8)|%?if(%bl,>,60)<%xd(battery,7)|%?if(%bl,>,50)<%xd(battery,6)|%?if(%bl,>,40)<%xd(battery,5)|%?if(%bl,>,30)<%xd(battery,4)|%?if(%bl,>,20)<%xd(battery,3)|%?if(%bl,>,10)<%xd(battery,2)|%?if(%bl,>,-1)<%xd(battery,1)>>>>>>>>>>
 
 # Album Art
@@ -78,39 +78,39 @@
 %T(0,0,440,440,playlist)
 
 # Album Artist
-%Vl(metadata,20,550,330,30,3)
+%Vl(metadata,20,546,330,30,3)
 #%Vf(b4b4b4)
 %al%s%ia
 
 # Codec
-%Vl(metadata,375,558,40,15,7)
+%Vl(metadata,375,549,40,15,7)
 %ac%?fc<MP1|MP2|MP3|AIFF|WAV|VORBIS|FLAC|MPC|AC3|WAVPAC|ALAC|AAC|SHORTEN|SID|ADX|NSF|SPEEX|SPC|APE|WMA|WMAPRO|MOD|SAP|COOK|AAC|AC3|ATRAC3|CMC|CM3|CMR|CMS|DMC|DLT|MPT|MPD|RMT|TMC|TM8|TM2|ATRAC3|SMAF|AU|VOX|WAVE64|TRUEAUD|WMAVOX|MUSEPAK|AAC-HE|AY|VTX|GBS|HES|SGC|VGM|KSS|OPUS|AAC|UNKNOWN?>%Vs(invert)
 
 # Bitrate
-%Vl(metadata,420,558,40,15,7)
+%Vl(metadata,420,549,40,15,7)
 %ac%fbk%Vs(invert)
 
 # Track Title or Filename
-%Vl(metadata,20,575,440,30,2)
+%Vl(metadata,20,580,440,30,2)
 %al%s%it
 %T(0,0,420,30,trackinfo)
 
 # Album Title and ID3 Year
-%Vl(metadata,20,615,440,28,3)
+%Vl(metadata,20,614,440,28,3)
 %al%s%id %(%ss(0,4, %iy)%)
 
 # Shuffle Indicator
-%Vl(metadata,195,24,23,12,4)
+%Vl(metadata,178,16,50,26,4)
 %al%?ps<SHUF>
 %T(-12,0,35,35,shuffle)
 
 # Repeat Indicator
-%Vl(metadata,230,24,35,12,4)
+%Vl(metadata,230,16,76,26,4)
 %ac%?mm<|REPEAT|REPEAT|REPEAT|REPEAT>
 %T(-12,0,52,35,repmode)
 
 # Repeat Mode Indicator
-%Vl(metadata,269,24,17,12,4)
+%Vl(metadata,308,16,52,26,4)
 %ar%?mm<|ALL|ONE|SHUF|A-B>
 
 # Peak Meters
@@ -136,11 +136,11 @@
 %T(0,0,56,56,next)
 
 # Volume Level Text
-%Vl(metadata,420,653,42,12,4)
+%Vl(metadata,420,653,42,12,7)
 %ac%?if(%pv, >, 0)<+|>%pvdB
 %T(0,0,40,12,volup)
 
-%Vl(metadata,28,653,35,12,4)
+%Vl(metadata,28,653,35,12,7)
 %alVOL-
 %T(0,0,35,12,voldown)
 
@@ -167,10 +167,10 @@
 # Same layout as the play screen (the "metadata" viewports below are shown
 # in both states). While locked, the top-bar clock becomes a LOCKED badge,
 # and the touch controls at the bottom give way to date, clock and battery.
-# Fonts: only slots loaded with %Fl above (5, 6, 7, 8).
+# Fonts: only slots loaded with %Fl above (4, 5, 6, 8).
 
 # Lock Indicator (in place of the top-bar clock)
-%Vl(lockscreen,-110,22,60,16,7)
+%Vl(lockscreen,-128,15,80,28,4)
 %acLOCKED%Vs(invert)
 
 # Day

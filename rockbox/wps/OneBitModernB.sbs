@@ -16,7 +16,7 @@
 %Fl(2,08-Spleen.fnt)
 %Fl(3,13-Cozette.fnt)
 %Fl(4,12-Spleen.fnt)
-%Fl(5,12-Spleen.fnt)
+%Fl(5,24-Spleen.fnt)
 
 # Preload Images
 %xl(battery,battery.bmp,0,0,10)
@@ -36,7 +36,7 @@
 %Vi(menu,20,50,440,710,-)%Vf(-)%Vb(-)
 
 # Menu Title
-%Vl(info,24,24,123,15,5)
+%Vl(info,24,16,300,26,5)
 %al%Lt%s
 
 # # Load Indicator
@@ -47,12 +47,12 @@
 # %t(0.2)%xd(load,2);%t(0.2)%xd(load,3);%t(0.2)%xd(load,4);%t(0.2)%xd(load,5);%t(0.2)%xd(load,6);%t(0.2)%xd(load,7);%t(0.2)%xd(load,8);%t(0.2)%xd(load,9);%t(0.3)%xd(load,10);%t(0.3)%xd(load,9)%t(0.3)%xd(load,8);%t(0.2)%xd(load,9);%t(0.2)%xd(load,10);%t(0.2)%xd(load,9);%t(0.2)%xd(load,8);%t(0.2)%xd(load,7);%t(0.2)%xd(load,6);%t(0.2)%xd(load,5);%t(0.2)%xd(load,4);%t(0.1)%xd(load,3);%t(0.1)%xd(load,2);%t(0.2)%xd(load,1)
 
 #Hold indicator
-%V(218,10,85,22,3)
+%V(260,16,80,26,5)
 %Vf(ffffff)
 %?mh<LOCKED|>
 
 # Clock
-%Vl(info,-100,24,50,18,5)
+%Vl(info,-114,16,64,26,5)
 %ac%?cf<%cH:%cM|%cl:%cM%cp>
 
 # Battery (numerical)
@@ -68,7 +68,7 @@
 %?if(%mp, >, 1)<%xd(playmodes,%mp)|>
 
 # Battery (graphical)
-%Vl(info,437,24,23,10,-)
+%Vl(info,437,23,23,10,-)
 %?if(%bl,>,90)<%xd(battery,10)|%?if(%bl,>,80)<%xd(battery,9)|%?if(%bl,>,70)<%xd(battery,8)|%?if(%bl,>,60)<%xd(battery,7)|%?if(%bl,>,50)<%xd(battery,6)|%?if(%bl,>,40)<%xd(battery,5)|%?if(%bl,>,30)<%xd(battery,4)|%?if(%bl,>,20)<%xd(battery,3)|%?if(%bl,>,10)<%xd(battery,2)|%?if(%bl,>,-1)<%xd(battery,1)>>>>>>>>>>
 
 #__USB

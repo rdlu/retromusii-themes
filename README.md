@@ -28,7 +28,8 @@ Rockbox's font pack.
 | Track title | squaredot 29 | PICO-8 30 (5x; ASCII only) |
 | Menus, artist, album | Terminus 32 / LanaPixel 14 | Cozette 26 (2x) |
 | Lock-screen date | LanaPixel 14 | Cozette 13 |
-| Top bar, badges, times | Sazanami 12, digital7mono 20 | Spleen 12 |
+| Top bar | Sazanami 12, digital7mono 20 | Spleen 24 |
+| Format badges, volume, times | Sazanami 12 | Spleen 12 |
 | Small labels | LanaPixel 7 | Spleen 8 |
 | Lock-screen clock, battery | LanaPixel 21 | Spleen 32 |
 
