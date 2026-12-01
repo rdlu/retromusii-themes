@@ -26,7 +26,8 @@ Rockbox's font pack.
 | Use | OneBitMono | OneBitModernB |
 |---|---|---|
 | Track title | squaredot 29 | PICO-8 30 (5x; ASCII only) |
-| Menus, artist, album | Terminus 32 / LanaPixel 14 | Cozette 26 (2x) |
+| Menus | Terminus 32 | Cozette 39 (3x) |
+| Artist, album, menus' now-playing line | LanaPixel 14 | Cozette 26 (2x) |
 | Lock-screen date | LanaPixel 14 | Cozette 13 |
 | Top bar | Sazanami 12, digital7mono 20 | Spleen 24 |
 | Format badges, volume, times | Sazanami 12 | Spleen 12 |

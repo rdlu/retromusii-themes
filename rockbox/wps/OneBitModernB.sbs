@@ -14,7 +14,7 @@
 
 # Preload Font
 %Fl(2,08-Spleen.fnt)
-%Fl(3,13-Cozette.fnt)
+%Fl(3,26-Cozette.fnt)
 %Fl(4,12-Spleen.fnt)
 %Fl(5,24-Spleen.fnt)
 
@@ -60,7 +60,7 @@
 #%ar%bl%%
 
 #__Now Playing
-%Vl(info,60,765,380,24,3)
+%Vl(info,60,760,380,28,3)
 %?if(%mp, >, 1)<%ac%s%it - %ia - %id %(%ss(0,4, %iy)%)|>
 
 # Playback Icons

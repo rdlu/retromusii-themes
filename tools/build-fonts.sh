@@ -15,11 +15,13 @@ if [ ! -x "$convbdf" ]; then
     exit 1
 fi
 
-# Cozette: native 13 px, plus an exact 2x (26 px) for the menus and titles.
+# Cozette: native 13 px, plus exact 2x (26 px) and 3x (39 px, the menus).
 # -l 65535: the BMP only; convbdf can't store glyphs above it.
 "$convbdf" -f -l 65535 -o "$out/13-Cozette.fnt" "$root/fonts-src/cozette/cozette.bdf"
 python3 -I "$root/tools/bdfscale.py" "$root/fonts-src/cozette/cozette.bdf" "$tmp/cozette-x2.bdf" 2
 "$convbdf" -f -l 65535 -o "$out/26-Cozette.fnt" "$tmp/cozette-x2.bdf"
+python3 -I "$root/tools/bdfscale.py" "$root/fonts-src/cozette/cozette.bdf" "$tmp/cozette-x3.bdf" 3
+"$convbdf" -f -l 65535 -o "$out/39-Cozette.fnt" "$tmp/cozette-x3.bdf"
 
 # PICO-8 (3x5 glyphs on a 4x6 cell), scaled 5x: a 30 px line. ASCII only.
 # Needs convbdf with the fix for monospaced glyphs wider than 16 px (rockbox
