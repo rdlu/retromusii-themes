@@ -33,6 +33,9 @@
 # metadata: shown in both states; controls: unlocked only (shuffle and
 # repeat); lockscreen: locked only (the LOCKED badge in their place)
 %?mh<%Vd(metadata)%Vd(lockscreen)|%Vd(metadata)%Vd(controls)>
+# lyrics: the LRC badge, while the track has lyrics (%ly is a tag of the
+# R1 Bluetooth fork; quick screen Down opens them)
+%?ly<%Vd(lyrics)|>
 
 #######################
 ##### Play Screen #####
@@ -92,15 +95,18 @@
 %al%s%id %(%ss(0,4, %iy)%)
 
 # Codec and bitrate badges, then the genre and the playlist's name (shown
-# for a saved playlist; folder playback has none)
+# for a saved playlist; folder playback has none), and the LRC badge
 %Vl(metadata,20,693,40,17,7)
 %ac%?fc<MP1|MP2|MP3|AIFF|WAV|VORBIS|FLAC|MPC|AC3|WAVPAC|ALAC|AAC|SHORTEN|SID|ADX|NSF|SPEEX|SPC|APE|WMA|WMAPRO|MOD|SAP|COOK|AAC|AC3|ATRAC3|CMC|CM3|CMR|CMS|DMC|DLT|MPT|MPD|RMT|TMC|TM8|TM2|ATRAC3|SMAF|AU|VOX|WAVE64|TRUEAUD|WMAVOX|MUSEPAK|AAC-HE|AY|VTX|GBS|HES|SGC|VGM|KSS|OPUS|AAC|UNKNOWN?>%Vs(invert)
 
 %Vl(metadata,66,693,40,17,7)
 %ac%fbk%Vs(invert)
 
-%Vl(metadata,114,695,346,13,8)
+%Vl(metadata,114,695,298,13,8)
 %al%s%?ig<%ig|>%?pn<%?ig<  /  |>%pn|>
+
+%Vl(lyrics,420,693,40,17,7)
+%acLRC%Vs(invert)
 
 # Shuffle Indicator
 %Vl(controls,162,17,56,24,4)

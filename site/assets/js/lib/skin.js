@@ -16,7 +16,7 @@ const SILENT = new Set(['wd', 'X', 'Fl', 'xl', 'xd', 'T', 'Vf', 'Vb', 'Vd', 'VI'
 // Longest names first, so %ss isn't read as %s
 const TAGS = ['Vl', 'Vi', 'Vd', 'VI', 'Vf', 'Vb', 'Vs', 'Fl', 'xl', 'xd', 'wd', 'mh', 'mp', 'mm', 'al', 'ac', 'ar',
   'pp', 'pe', 'pv', 'pb', 'pL', 'pR', 'pc', 'pt', 'ps', 'Sx', 'ss', 'cH', 'cM', 'cl', 'cp', 'cf', 'cu', 'cb', 'cd', 'cs',
-  'bl', 'bc', 'Cl', 'Cd', 'vz', 'ia', 'it', 'id', 'iy', 'ig', 'pn', 'fc', 'fb', 'Lt', 'lh', 'if',
+  'bl', 'bc', 'Cl', 'Cd', 'vz', 'ly', 'ia', 'it', 'id', 'iy', 'ig', 'pn', 'fc', 'fb', 'Lt', 'lh', 'if',
   'V', 'X', 'T', 's', 't'];
 const ESCAPES = '%<>|(),#;';
 
@@ -185,6 +185,7 @@ export const SAMPLE = {
   peakL: 0.82, peakR: 0.74,
   artist: 'Night Drive Club', title: 'Square Pixels', album: 'Whole Numbers', year: '2025',
   genre: 'Synthwave', playlist: 'Late Night',
+  lyrics: true,       // %ly: the track has lyrics (the fork's tag)
   listTitle: 'Rockbox',
   screen: 1,          // %cs: 1 menus, 21 USB
 };
@@ -199,6 +200,7 @@ function value(el, st, ctx) {
     case 'mp': return { num: st.status, text: String(st.status) };
     case 'mm': return { num: st.repeat };
     case 'ps': return { flag: st.shuffle };
+    case 'ly': return { flag: st.lyrics };
     case 'pp': return { text: String(st.track), num: st.track };
     case 'pe': return { text: String(st.tracks), num: st.tracks };
     case 'pc': return { text: st.elapsed };

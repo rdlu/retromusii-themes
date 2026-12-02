@@ -31,15 +31,17 @@ zip has these steps in its README.
 
 The themes in `rockbox/` are for the
 [R1 Bluetooth fork](https://github.com/rdlu/rockbox-hiby-r1) of Rockbox,
-in a build that has the visualizer. Their play screen has one skin tag
-that only that build knows: `%vz`, the visualizer over the album art.
-Rockbox refuses a whole skin over an unknown tag, so on upstream Rockbox
-(or an older fork build) these themes set their fonts, colours and menus,
-but the play screen is Rockbox's built-in one.
+in a build newer than r1-v0.2-vz (which has the visualizer but not the
+lyrics badge). Their play screen uses two skin tags that only that build
+knows: `%vz`, the visualizer over the album art, and `%ly`, which shows
+an LRC badge beside the genre while the track has lyrics. Rockbox refuses
+a whole skin over an unknown tag, so on upstream Rockbox (or an older fork
+build) these themes set their fonts, colours and menus, but the play
+screen is Rockbox's built-in one.
 
 For upstream Rockbox, build the theme with the [theme
 builder](#theme-builder-and-site) and set its "Rockbox build" choice to
-Rockbox (it defaults to the fork): that theme leaves out the tag and works
+Rockbox (it defaults to the fork): that theme leaves out those tags and works
 on both. Such a theme keeps the
 peak meters and seek buttons at the bottom of the play screen, which the
 themes here leave to the visualizer: they are in

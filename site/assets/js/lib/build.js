@@ -28,8 +28,9 @@ export function variantFonts(variant) {
 
 // Skin tags that only the R1 Bluetooth fork knows. Rockbox refuses a whole
 // skin over one unknown tag, so a theme for upstream Rockbox must not have
-// them. %vz: the visualizer over the album art.
-const FORK_TAG = /^%vz(\([^)]*\))?[ \t]*$/;
+// them. %vz: the visualizer over the album art. %ly: whether the track has
+// lyrics, used on a line of its own (%?ly<...>).
+const FORK_TAG = /^(%vz(\([^)]*\))?|%\?ly<.*>)[ \t]*$/;
 
 /** Does the skin use tags only the fork has? */
 export const hasForkTags = (skin) => skin.split('\n').some((l) => FORK_TAG.test(l));
@@ -41,7 +42,7 @@ export function stripForkTags(skin) {
   for (const line of skin.split('\n')) {
     if (FORK_TAG.test(line)) continue;
     // a comment that names the tag, and the comment lines that continue it
-    inComment = line.startsWith('#') && (inComment || line.includes('%vz'));
+    inComment = line.startsWith('#') && (inComment || /%vz|%ly/.test(line));
     if (!inComment) out.push(line);
   }
   return out.join('\n');
