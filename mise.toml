@@ -53,14 +53,15 @@ run = "python3 -I tools/check.py"
 
 [tasks.preview]
 description = "Deploy over adb, switch to a theme and screenshot it: mise run preview RetroMusii-DOS"
+usage = 'arg "<theme>" help="Theme name, e.g. RetroMusii-DOS"'
 run = '''
 set -e
 mise run check
 mise run deploy:adb
-tools/r1-apply.sh "$1"
+tools/r1-apply.sh "$usage_theme"
 sleep 5; adb wait-for-device; sleep 10
 mkdir -p shots
-tools/r1-shot.sh "shots/$1-$(date +%Y%m%d-%H%M%S).png"
+tools/r1-shot.sh "shots/$usage_theme-$(date +%Y%m%d-%H%M%S).png"
 '''
 
 [tasks.variants]
